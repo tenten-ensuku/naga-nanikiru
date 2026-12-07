@@ -13,25 +13,62 @@ const source = name => {
   return html.slice(asyncStart, i + 1);
 };
 
-function harness({ values = [3, 5, 9], current = 5, allLoaded = true } = {}) {
+function harness({ values = [3, 5, 9], current = 5, allLoaded = true, session = null, filtered = null } = {}) {
   const select = {
     disabled: false, value: String(current),
     options: values.map(v => ({ value: String(v), textContent: `問題${v}` })),
   };
   const buttons = [-1, 1].map(step => ({ dataset: { questionStep: String(step) }, disabled: false, title: "", attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } }));
   const opened = [];
-  let loads = 0;
+  let loads = 0, saves = 0;
+  // Question i has key "q<i>"; every listed index is playable.
+  const questionsV16 = Array.from({ length: 20 }, (_, i) => ({ key: `q${i}` }));
   const context = {
     document: { getElementById: () => select, querySelectorAll: () => buttons },
+    currentQuestionIndexV16: current,
+    questionsV16,
     sharedQuestionPagingV177: { allLoaded },
     sharedQuestionPagingIsCurrentV177: () => true,
     ensureSharedQuestionIndexAllV177: async () => { loads++; select.options.push({ value: "12", textContent: "問題12" }); context.sharedQuestionPagingV177.allLoaded = true; },
-    openQuestionV16: async index => { opened.push(index); select.value = String(index); return true; },
+    openQuestionV16: async (index, options = {}) => { opened.push(options.preserveSession ? `${index}+session` : index); select.value = String(index); context.currentQuestionIndexV16 = index; return true; },
+    activeSessionV44: () => session,
+    menuFilterActiveV80: () => Boolean(filtered),
+    menuFilteredQuestionsV80: () => (filtered || []).map(i => questionsV16[i]),
+    isPlayableV16: () => true,
+    questionKeyV16: question => question.key,
+    questionIndexByKeyV44: key => Number(key.slice(1)),
+    sessionQuestionIndexV167: key => Number(key.slice(1)),
+    saveUserStateV16: () => { saves++; },
   };
-  vm.runInNewContext(["questionStepTargetV373", "syncQuestionStepsV373", "stepQuestionV373"].map(source).join("\n") +
+  vm.runInNewContext(["questionStepSequenceV381", "questionStepTargetV373", "syncQuestionStepsV373", "stepQuestionV373"].map(source).join("\n") +
     "; this.api = { questionStepTargetV373, syncQuestionStepsV373, stepQuestionV373 };", context);
-  return { ...context.api, select, buttons, opened, loads: () => loads };
+  return { ...context.api, select, buttons, opened, loads: () => loads, saves: () => saves };
 }
+
+test("V381 in a 苦手 session ‹ › move within the session queue and keep the session", async () => {
+  const session = { mode: "weak", cursor: 1, questionKeys: ["q7", "q2", "q11"] };
+  const h = harness({ values: [1, 2, 3, 7, 11], current: 2, session });
+  h.syncQuestionStepsV373();
+  assert.equal(h.buttons[0].attrs["aria-label"], "前の問題（問題7）");
+  assert.equal(h.buttons[1].attrs["aria-label"], "次の問題（問題11）");
+  await h.stepQuestionV373(1);
+  assert.deepEqual(h.opened, ["11+session"], "not 問題3, the next number");
+  assert.equal(session.cursor, 2, "次の問題へ continues from the question shown");
+  assert.equal(h.buttons[1].disabled, true, "end of the session queue");
+  await h.stepQuestionV373(-1);
+  await h.stepQuestionV373(-1);
+  assert.deepEqual(h.opened, ["11+session", "2+session", "7+session"]);
+  assert.equal(session.cursor, 0);
+  assert.equal(h.saves(), 3);
+});
+
+test("V381 with a filtered question list ‹ › stay inside the filter", async () => {
+  const h = harness({ values: [1, 2, 3, 4, 5, 6], current: 4, filtered: [1, 4, 6] });
+  await h.stepQuestionV373(1);
+  await h.stepQuestionV373(-1);
+  await h.stepQuestionV373(-1);
+  assert.deepEqual(h.opened, [6, 4, 1]);
+});
 
 test("V373 ‹ › open the neighbouring question in picker order", async () => {
   const h = harness();
@@ -68,7 +105,7 @@ test("V373 buttons sit on both sides of the question picker and stay readable", 
 });
 
 test("V374 after answering, short 前 / 次 buttons sit under 次の問題へ; the number is in their label", () => {
-  assert.match(html, /<button class="next-button" id="nextQuestionBottomButton" type="button" hidden>次の問題へ<\/button>\s*<div class="answer-steps-v374" role="group" aria-label="番号順に移動"><button class="answer-step-v374" type="button" data-question-step="-1">‹ 前<\/button><button class="answer-step-v374" type="button" data-question-step="1">次 ›<\/button><\/div>/);
+  assert.match(html, /<button class="next-button" id="nextQuestionBottomButton" type="button" hidden>次の問題へ<\/button>\s*<div class="answer-steps-v374" role="group" aria-label="前後の問題へ移動"><button class="answer-step-v374" type="button" data-question-step="-1">‹ 前<\/button><button class="answer-step-v374" type="button" data-question-step="1">次 ›<\/button><\/div>/);
   const h = harness();
   h.syncQuestionStepsV373();
   // V375: the visible text stays short so long numbers never get cut; the number is in the label.
