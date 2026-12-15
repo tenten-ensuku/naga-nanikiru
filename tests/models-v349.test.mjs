@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import {generator as g} from '../scripts/naga-generator-runtime.mjs';
 import {boardRenderer} from '../scripts/naga-board-runtime.mjs';
+import "../public/naga-loss-v382.js";
 
 const names=['ニシキ','ヒバカリ','カガシ','アナンタ','ウロボロス'];
 const msg=(type,fields={})=>({info:{msg:{type,...fields}}});
@@ -71,7 +72,7 @@ test('new kan choice compares individual joint actions, not only an aggregate fi
 function ui(scene){
   const html=fs.readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
   const elements=Object.fromEntries(['answerStrip','commentsPanel','nextQuestionButton','nextQuestionBottomButton','answerTitle','answerDetail','answerComparison','riichiPanels'].map(id=>[id,{}]));
-  const c={SCENE:scene,state:{revealed:true,judgeModel:3,selected:'man1',riichi:true},document:{getElementById:id=>elements[id]},window:{NagaBoardV248:boardRenderer},renderAnswerConfirmationV41(){},renderChoiceScoreV16(){},tileImage:t=>`<img alt="${t}">`,tileLabel:t=>t,nextButtonLabelV44:()=> '次の問題へ',renderComments(){},refreshQuestionPollStatsV110(){}};
+  const c={SCENE:scene,state:{revealed:true,judgeModel:3,selected:'man1',riichi:true},document:{getElementById:id=>elements[id]},window:{NagaBoardV248:boardRenderer,MinkiruNagaLossV382:globalThis.MinkiruNagaLossV382},renderAnswerConfirmationV41(){},renderChoiceScoreV16(){},tileImage:t=>`<img alt="${t}">`,tileLabel:t=>t,nextButtonLabelV44:()=> '次の問題へ',renderComments(){},refreshQuestionPollStatsV110(){}};
   vm.createContext(c);vm.runInContext(html.match(/const MODEL_PRIORITY = [^;]+;/)[0],c);
   for(const name of ['modelPriorityRank','priorityModelIndices','priorityIndicesV16','hasReachV16','questionRiichiRecommendationV349','recommendedRiichiV16','riichiLabel','riichiChoiceLabelV348','riichiChoiceMarkupV348','renderAnswerV16','choiceScoreV16','scoreForQuestionV16'])vm.runInContext(html.match(new RegExp(`    (?:  )?function ${name}\\([^]*?\\n    (?:  )?\\}`))[0],c);
   return {c,elements};

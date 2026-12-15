@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import "../public/naga-loss-v382.js";
 
 const html = fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
 const names = ['normalizeCallActionV112', 'callActionLabelV112', 'questionCallActionV112',
@@ -20,7 +21,7 @@ function harness(reported = ['ニシキ', 'カガシ']) {
   };
   vm.createContext(context);
   vm.runInContext(fs.readFileSync(new URL('../public/naga-board-v248.js', import.meta.url),'utf8'), context);
-  context.window = { NagaBoardV248: context.NagaBoardV248 };
+  context.window = { NagaBoardV248: context.NagaBoardV248, MinkiruNagaLossV382: globalThis.MinkiruNagaLossV382 };
   vm.runInContext(source, context);
   return context;
 }

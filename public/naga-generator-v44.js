@@ -904,6 +904,85 @@
     return probabilities;
   }
 
+  // NAGA viewer 1.3.x: dahai_adj / dahai_loss / dahai_bad_conf (/ dahai_flag)
+  // are [dama, riichi] x 37 tiles per model, scaled by 10000. adj is the
+  // loss-corrected recommendation; the raw one stays in dahai_pred/detail.
+  // Per tile the viewer reports the variant (dama/riichi, red/normal) with the
+  // highest adj, and a bad move is loss >= loss_ge and conf >= conf_ge.
+  function lossEvaluationV382(report, action, rawProbabilities, observedTiles, count) {
+    var adj = action && action.dahai_adj, loss = action && action.dahai_loss, conf = action && action.dahai_bad_conf, flag = action && action.dahai_flag;
+    if (!Array.isArray(adj) || !Array.isArray(loss) || !Array.isArray(conf)) return null;
+    var types = report && report.eval_info && report.eval_info.types || {};
+    var rules = Array.from({ length: count }, function (_unused, modelIndex) {
+      var type = types[modelIndex] || types[String(modelIndex)] || {};
+      var rule = type.bad_rule || {};
+      var lossGe = Number(rule.loss_ge), confGe = Number(rule.conf_ge), ptMult = Number(type.pt_mult) || 30;
+      if (!Array.isArray(adj[modelIndex]) || !Number.isFinite(lossGe) || !Number.isFinite(confGe)) return null;
+      return { lossGe: lossGe, confGe: confGe, ptMult: ptMult, evalVersion: type.eval_version ? String(type.eval_version) : null };
+    });
+    if (!rules.some(Boolean)) return null;
+    var cell = function (table, modelIndex, row, column) {
+      var rows = Array.isArray(table) ? table[modelIndex] : null;
+      var values = Array.isArray(rows) ? rows[row] : null;
+      var value = Array.isArray(values) ? values[column] : null;
+      return value == null || !Number.isFinite(Number(value)) ? null : Number(value);
+    };
+    var columns = function (tileNumber) {
+      return tileNumber === 4 ? [4, 34] : tileNumber === 13 ? [13, 35] : tileNumber === 22 ? [22, 36] : [tileNumber];
+    };
+    var round = function (value, digits) { var scale = Math.pow(10, digits); return Math.round(value * scale) / scale; };
+    var probabilities = {}, tiles = {};
+    for (var tileNumber = 0; tileNumber < 34; tileNumber += 1) {
+      var standard = standardAppCode(tileNumber);
+      var any = false;
+      var entries = rules.map(function (rule, modelIndex) {
+        if (!rule) return null;
+        var total = null, best = null;
+        [0, 1].forEach(function (row) {
+          columns(tileNumber).forEach(function (column) {
+            var value = cell(adj, modelIndex, row, column);
+            if (value == null) return;
+            total = (total || 0) + value;
+            if (!best || value > best.value) best = { row: row, column: column, value: value };
+          });
+        });
+        if (total == null) return null;
+        any = true;
+        var lossValue = (cell(loss, modelIndex, best.row, best.column) || 0) / 10000;
+        var confValue = (cell(conf, modelIndex, best.row, best.column) || 0) / 10000;
+        var flagValue = cell(flag, modelIndex, best.row, best.column);
+        var bad = flagValue != null ? flagValue > 0 : lossValue >= rule.lossGe && confValue >= rule.confGe;
+        return { total: total, lossPt: round(lossValue * rule.ptMult, 2), conf: round(confValue * 100, 1), bad: bad };
+      });
+      probabilities[standard] = Array.from({ length: count }, function (_unused, modelIndex) {
+        var entry = entries[modelIndex];
+        return entry ? percentFromBasisPoints(entry.total) : (rawProbabilities[standard] ? rawProbabilities[standard][modelIndex] : 0);
+      });
+      if (any) {
+        tiles[standard] = entries.map(function (entry) {
+          return entry ? { lossPt: entry.lossPt, conf: entry.conf, bad: entry.bad } : null;
+        });
+      }
+    }
+    (observedTiles || []).forEach(function (tile) {
+      var parsed = parseTile(tile);
+      if (!parsed || !parsed.red) return;
+      var standard = standardAppCode(parsed.index);
+      if (probabilities[standard]) probabilities[parsed.app] = probabilities[standard].slice();
+      if (tiles[standard]) tiles[parsed.app] = tiles[standard].map(function (entry) { return entry ? Object.assign({}, entry) : null; });
+    });
+    return {
+      probabilities: probabilities,
+      evaluation: {
+        version: 1,
+        models: rules.map(function (rule) {
+          return rule ? { lossPtThreshold: round(rule.lossGe * rule.ptMult, 2), confThreshold: round(rule.confGe * 100, 1), evalVersion: rule.evalVersion } : null;
+        }),
+        tiles: tiles
+      }
+    };
+  }
+
   function recommendationModels(report, predictions, rows, actualIndex, count) {
     var names = modelNames(report);
     return Array.from({ length: count }, function (_unused, modelIndex) {
@@ -1023,6 +1102,11 @@
     candidate.doraMarker = snapshot.doraMarker;
     candidate.models = models;
     candidate.probabilities = probabilities;
+    var lossEvaluation = lossEvaluationV382(report, action, probabilities, observed, count);
+    if (lossEvaluation) {
+      candidate.adjustedProbabilities = lossEvaluation.probabilities;
+      candidate.lossEvaluation = lossEvaluation.evaluation;
+    }
     candidate.reach = Array.isArray(action.reach)
       ? action.reach.slice()
       : Array.isArray(message.reach)
@@ -1442,7 +1526,8 @@
     replayKyoku: replayKyoku,
     sceneCandidate: sceneCandidate,
     normalizeExtractionOptions: normalizeExtractionOptions,
-    extractBadMoves: extractBadMoves
+    extractBadMoves: extractBadMoves,
+    lossEvaluation: lossEvaluationV382
   };
 
   root.NagaGeneratorV44 = api;

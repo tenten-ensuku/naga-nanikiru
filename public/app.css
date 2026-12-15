@@ -42,8 +42,9 @@
    37. 回答後の前後移動（answer-steps-v374）
    38. 問題一覧の反応列（list-social-v376）
    39. 生徒の進捗の自分の行（student-self-v377）
-   40. デザイン刷新（design-v379）
-   41. スマホの手牌トレイ（hand-tray-v379）
+   40. NAGAの損失評価（naga-loss-v382）
+   41. デザイン刷新（design-v379）
+   42. スマホの手牌トレイ（hand-tray-v379）
 */
 /* ===== index-inline ｜ 土台：色・文字・画面全体・問題画面・コメントの基本 ===== */
 
@@ -11178,6 +11179,22 @@ html .page.menu-active #menuPanel .student-row.is-self-v377,
 html[data-theme] .page.menu-active #menuPanel .student-row.is-self-v377 { border-color: #c9a24a; box-shadow: inset 4px 0 0 #c9a24a; }
 .student-self-badge-v377 { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: #c9a24a; color: #1d1608; font-size: 12px; font-weight: 800; vertical-align: middle; }
 .student-dashboard-empty-v377 { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+
+/* ===== naga-loss-v382 ｜ NAGAの損失評価 ===== */
+.naga-loss-v382 { grid-column: 1 / -1; display: grid; gap: 6px; padding: 10px 12px; border-radius: 12px; background: var(--mk-surface-2, #f6f3ec); color: var(--mk-ink, #17212b); font-size: 13px; }
+.naga-loss-head-v382 { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-weight: 700; }
+.naga-loss-toggle-v382 { display: inline-flex; padding: 2px; border-radius: 999px; background: var(--mk-surface, #fff); box-shadow: inset 0 0 0 1px var(--mk-line, #e2dccf); }
+.naga-loss-toggle-v382 button { min-height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+.naga-loss-toggle-v382 button[aria-pressed="true"] { background: #7c3be6; color: #fff; }
+.naga-loss-title-v382 { margin: 2px 0 0; font-weight: 700; }
+.naga-loss-list-v382 { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.naga-loss-list-v382 li { display: grid; grid-template-columns: 5.5em minmax(0, 1fr); align-items: baseline; column-gap: 8px; }
+.naga-loss-model-v382 { font-weight: 700; }
+.naga-loss-value-v382 { white-space: nowrap; }
+.naga-loss-value-v382 b { font-size: 15px; font-variant-numeric: tabular-nums; }
+.naga-loss-bad-v382 { margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: #c62f2f; color: #fff; font-size: 11px; font-weight: 700; }
+.naga-loss-past-v382 { grid-column: 2; color: var(--mk-muted, #67717a); font-size: 12px; }
+.naga-loss-note-v382 { margin: 0; color: var(--mk-muted, #67717a); font-size: 11px; line-height: 1.5; }
 
 /* ===== design-v379 ｜ デザイン刷新（色・文字・ボタン・カード） ===== */
 /* V379: one design language on top of the accumulated feature styles.
