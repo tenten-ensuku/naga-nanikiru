@@ -20,8 +20,8 @@ function functionBlock(source, name, nextName) {
 
 test("V233 aligns the mobile toolbar version, labels, and accessible names", async () => {
   const html = await readFile(indexPath, "utf8");
-  assert.match(html, /const APP_VERSION = 382;/);
-  assert.match(html, /<link rel="stylesheet" href="app\.css\?v=382">/);
+  assert.match(html, /const APP_VERSION = 383;/);
+  assert.match(html, /<link rel="stylesheet" href="app\.css\?v=383">/);
   assert.doesNotMatch(html, /<script[^>]+legacy-transfer-v232\.js/);
 
   const sourceBar = html.match(/<div class="source-bar">[\s\S]*?<\/div>\s*\n\s*<section class="scene-card"/)?.[0] || "";

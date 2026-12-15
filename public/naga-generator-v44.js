@@ -1384,6 +1384,39 @@
       : candidate.actualDiscardProbability;
   }
 
+  // NAGA viewer 1.3 loss basis (default 指摘の基準): eval_real[model] is
+  // [adj, geTop, conf, loss(, flag)] of the actual action. Level 3 is a
+  // 損失悪手; otherwise the gap to the best loss-corrected choice gives
+  // 2 (>= .5), 1 (>= .2) or 0. -1 means the same choice as the top one.
+  // Returns null when the report or model has no loss evaluation.
+  function lossDetectionLevelV383(report, entry, modelIndex) {
+    var types = report && report.eval_info && report.eval_info.types || {};
+    var type = types[modelIndex] || types[String(modelIndex)] || {};
+    var rule = type.bad_rule || {};
+    var lossGe = Number(rule.loss_ge), confGe = Number(rule.conf_ge);
+    var real = entry && Array.isArray(entry.eval_real) ? entry.eval_real[modelIndex] : null;
+    if (!Number.isFinite(lossGe) || !Number.isFinite(confGe) || !Array.isArray(real) || real.length < 4) return null;
+    var adj = Number(real[0]) / 10000, geTop = Number(real[1]) / 10000, conf = Number(real[2]) / 10000, loss = Number(real[3]) / 10000;
+    if (![adj, geTop, conf, loss].every(Number.isFinite)) return null;
+    if (geTop >= 0.99995 && conf === 0) return -1;
+    var flag = real.length > 4 && real[4] != null ? Boolean(real[4]) : null;
+    if (flag != null ? flag : loss >= lossGe && conf >= confGe) return 3;
+    var best = 0;
+    var consider = function (value) { var number = Number(value) / 10000; if (Number.isFinite(number) && number > best) best = number; };
+    (Array.isArray(entry.dahai_adj) && Array.isArray(entry.dahai_adj[modelIndex]) ? entry.dahai_adj[modelIndex] : []).forEach(function (row) {
+      (Array.isArray(row) ? row : []).forEach(function (value) { if (value != null) consider(value); });
+    });
+    var own = Array.isArray(entry.own_eval) ? entry.own_eval[modelIndex] : null;
+    if (own) {
+      [own.hora, own.kyushu].forEach(function (values) { if (Array.isArray(values)) consider(values[0]); });
+      ["ankan", "kakan"].forEach(function (kind) {
+        Object.values(own[kind] || {}).forEach(function (values) { if (Array.isArray(values)) consider(values[0]); });
+      });
+    }
+    var gap = Math.max(0, best - adj);
+    return gap >= 0.5 ? 2 : gap >= 0.2 ? 1 : 0;
+  }
+
   function matchesNagaDetection(report, candidate, modelIndex, level) {
     if (candidate.decisionType !== "discard" || candidate.reached) return false;
     var decision = candidate.models[modelIndex] && candidate.models[modelIndex].decisionAction;
@@ -1393,6 +1426,8 @@
     var actualIndex = tileIndex(message && message.real_dahai);
     var recommendedIndex = tileIndex(message && Array.isArray(message.pred_dahai) ? message.pred_dahai[modelIndex] : null);
     if (actualIndex == null || recommendedIndex == null || actualIndex === recommendedIndex) return false;
+    var lossLevel = lossDetectionLevelV383(report, entry, modelIndex);
+    if (lossLevel != null) return lossLevel >= ({ all: 0, many: 1, normal: 2, few: 3 })[level];
     var row = discardRowsV349(entry)[modelIndex];
     if (!Array.isArray(row) || row[actualIndex] == null || row[recommendedIndex] == null) return false;
     var actual = Number(row[actualIndex]);
@@ -1527,7 +1562,8 @@
     sceneCandidate: sceneCandidate,
     normalizeExtractionOptions: normalizeExtractionOptions,
     extractBadMoves: extractBadMoves,
-    lossEvaluation: lossEvaluationV382
+    lossEvaluation: lossEvaluationV382,
+    lossDetectionLevel: lossDetectionLevelV383
   };
 
   root.NagaGeneratorV44 = api;

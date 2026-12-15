@@ -93,3 +93,27 @@ test("V382 index wires bars, scoring, panel and toggle through the shared module
   assert.ok(cssSectionOrder().includes("naga-loss-v382"));
   assert.match(cssSection("naga-loss-v382"), /\.naga-loss-toggle-v382 button\[aria-pressed="true"\]/);
 });
+
+test("V383 bulk extraction detects with NAGA's loss basis when the report has it", () => {
+  const entry = report.pred[1][19];
+  // NAGA viewer 1.3.28 evalFlag levels for this decision: ニシキ 0, others same as top (-1).
+  assert.deepEqual([0, 1, 2].map(model => generator.lossDetectionLevel(report, entry, model)), [0, -1, -1]);
+  const options = level => ({ reportId: "8ba7535807702d00330c21dbf4a6dc694b924d67975af50f65139b9625bdcc63v2_2", detectionLevel: level, modelNames: ["ニシキ"] });
+  const at19 = list => list.some(candidate => candidate.ts === 1 && candidate.tv === 19);
+  assert.equal(at19(generator.extractBadMoves(report, 2, options("all"))), true);
+  assert.equal(at19(generator.extractBadMoves(report, 2, options("many"))), false);
+  const legacy = structuredClone(report);
+  delete legacy.eval_info;
+  assert.equal(generator.lossDetectionLevel(legacy, legacy.pred[1][19], 0), null);
+});
+
+test("V383 loss levels follow the viewer: 損失悪手 3, corrected gap .5 → 2, .2 → 1", () => {
+  const rules = { eval_info: { types: { 0: { bad_rule: { loss_ge: 0.02, conf_ge: 0.95 } } } } };
+  const entry = (real, best) => ({ eval_real: [real], dahai_adj: [[[best, ...Array(36).fill(null)], null]] });
+  assert.equal(generator.lossDetectionLevel(rules, entry([0, 10000, 0, 0], 10000), 0), -1);
+  assert.equal(generator.lossDetectionLevel(rules, entry([100, 0, 9500, 200], 9000), 0), 3);
+  assert.equal(generator.lossDetectionLevel(rules, entry([3000, 0, 9000, 300], 9000), 0), 2);
+  assert.equal(generator.lossDetectionLevel(rules, entry([6000, 0, 9000, 100], 9000), 0), 1);
+  assert.equal(generator.lossDetectionLevel(rules, entry([8000, 0, 9000, 100], 9000), 0), 0);
+  assert.equal(generator.lossDetectionLevel(rules, entry([100, 0, 9500, 200, 0], 9000), 0), 2, "an explicit flag overrides the rule");
+});
