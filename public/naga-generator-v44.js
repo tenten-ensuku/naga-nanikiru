@@ -125,7 +125,9 @@
 
     var fileName = safeDecoded(parts[1]);
     var reportId;
-    if (fileName.toLowerCase() === "report_viewer.html") {
+    // NAGA also links report_viewer_v2.html (V384); every report_viewer*.html
+    // carries the same report_id/tw/ts/tv and is stored as report_viewer.html.
+    if (/^report_viewer(?:_v\d+)?\.html$/i.test(fileName)) {
       reportId = requireReportId(url.searchParams.get("report_id"));
     } else if (/\.html$/i.test(fileName)) {
       reportId = requireReportId(fileName.slice(0, -5));

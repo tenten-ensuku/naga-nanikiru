@@ -103,6 +103,12 @@ test("parses old and new URLs to one canonical scene and dedupe base", async () 
   assert.equal(old.dedupeKey, newer.dedupeKey);
   assert.match(old.canonicalSceneUrl, /report_viewer\.html\?report_id=abc_123v2_2&tw=3&ts=2&tv=72/);
   assert.equal(api.parseNagaUrl("https://naga.dmv.nico/htmls/report_viewer.html?report_id=abc").tw, null);
+  // V384: NAGA's report_viewer_v2.html links name the same report and scene.
+  const v2 = api.parseNagaUrl("https://naga.dmv.nico/htmls/report_viewer_v2.html?report_id=abc_123v2_2&tw=3&ts=2&tv=72");
+  assert.equal(v2.reportId, "abc_123v2_2");
+  assert.equal(v2.canonicalSceneUrl, newer.canonicalSceneUrl);
+  assert.equal(v2.dedupeKey, newer.dedupeKey);
+  assert.throws(() => api.parseNagaUrl("https://naga.dmv.nico/htmls/report_viewer_v2.html"), /report id/);
 });
 
 test("rejects non-NAGA domains, invalid paths, and invalid report ids", async () => {
