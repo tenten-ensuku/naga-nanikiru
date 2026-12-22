@@ -11204,6 +11204,28 @@ html[data-theme] .page.menu-active #menuPanel .student-row.is-self-v377 { border
 .generator-miai-option-v389 input { margin-top: 3px; }
 .generator-miai-option-v389 small { grid-column: 2; font-weight: 400; color: var(--mk-muted, #67717a); font-size: 12px; line-height: 1.5; }
 .generator-miai-option-v389 a { color: inherit; text-decoration: underline; }
+/* V390: Miai C as Miai's own decision card instead of a bar. */
+.miai-view-v390 { grid-column: 1 / -1; display: grid; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--mk-surface-2, #f6f3ec); color: var(--mk-ink, #17212b); font-size: 13px; }
+.miai-card-v390 { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; }
+.miai-sep-v390 { align-self: center; font-size: 18px; font-weight: 700; color: var(--mk-muted, #67717a); }
+.miai-side-v390 { position: relative; flex: 1 1 140px; min-width: 0; display: grid; gap: 4px; padding: 8px 10px; overflow: hidden; border: 2px solid transparent; border-radius: 10px; background: linear-gradient(to right, rgba(229, 96, 77, .18) var(--miai-fill, 0%), var(--mk-surface, #fff) var(--miai-fill, 0%)); }
+.miai-side-v390.is-pick { border-color: var(--miai); }
+.miai-side-v390.is-match { border-color: #2f9e6b; }
+.miai-side-v390.is-differ { border-color: #3a6fd8; }
+.miai-side-head-v390 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; white-space: nowrap; font-size: 12px; font-variant-numeric: tabular-nums; }
+.miai-side-head-v390 small { font-weight: 700; font-size: 12px; }
+.miai-act-v390 { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.miai-act-v390 strong { white-space: nowrap; }
+.miai-tiles-v390 { display: inline-flex; gap: 1px; }
+.miai-tile-v390 img { display: block; width: 20px; height: auto; }
+.miai-list-v390 { display: grid; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.miai-list-v390 li { display: grid; grid-template-columns: minmax(0, 1fr) auto 3.8em 4.4em; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 8px; background: linear-gradient(to right, rgba(229, 96, 77, .16) var(--miai-fill, 0%), var(--mk-surface, #fff) var(--miai-fill, 0%)); font-variant-numeric: tabular-nums; }
+.miai-list-v390 li.is-top { outline: 2px solid var(--miai); outline-offset: -2px; }
+.miai-tags-v390 { display: inline-flex; gap: 4px; }
+.miai-tags-v390 em { padding: 0 6px; border-radius: 999px; background: var(--mk-ink, #17212b); color: var(--mk-surface, #fff); font-size: 11px; font-style: normal; }
+.miai-prob-v390, .miai-loss-v390 { text-align: right; white-space: nowrap; }
+.miai-loss-v390 { color: #b5402f; font-weight: 700; }
+.miai-note-v390 { margin: 0; color: var(--mk-muted, #67717a); font-size: 11px; line-height: 1.5; }
 
 /* ===== design-v379 ｜ デザイン刷新（色・文字・ボタン・カード） ===== */
 /* V379: one design language on top of the accumulated feature styles.

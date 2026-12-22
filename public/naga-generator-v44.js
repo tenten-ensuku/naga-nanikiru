@@ -1109,6 +1109,7 @@
       candidate.adjustedProbabilities = lossEvaluation.probabilities;
       candidate.lossEvaluation = lossEvaluation.evaluation;
     }
+    attachMiaiViewV390(candidate, action, report);
     candidate.reach = Array.isArray(action.reach)
       ? action.reach.slice()
       : Array.isArray(message.reach)
@@ -1162,6 +1163,15 @@
     if (Object.keys(counts).some(function (key) { return counts[key] > 4; })) errors.push("tile-more-than-four");
     if (question && question.actualDiscard && !hand.concat(draw ? [draw] : []).some(function (tile) { return sameTile(tile, question.actualDiscard); })) errors.push("discard-not-in-hand");
     return {valid: errors.length === 0, errors: Array.from(new Set(errors)), expectedConcealedTiles: expected};
+  }
+
+  // V390: Miai's own recommendation (E[V], each action's probability and pt
+  // loss) is shown instead of a bar. It travels with the question as-is.
+  function attachMiaiViewV390(candidate, action, report) {
+    var view = action && action.miai_view;
+    var index = report && report.miai && report.miai.index;
+    if (!view || !Array.isArray(view.actions) || !Number.isInteger(index)) return;
+    candidate.miai = { model: report.miai.model || "Miai C", index: index, ev: view.ev == null ? null : Number(view.ev), actions: JSON.parse(JSON.stringify(view.actions)) };
   }
 
   function callCandidate(report, spec, entries, action, message, huro, kan) {
@@ -1234,6 +1244,7 @@
         label: callActionLabel(bestAction)
       };
     });
+    attachMiaiViewV390(candidate, action, report);
     candidate.reached = Boolean(message.reached === true || action.reached === true || snapshot.reached);
     candidate.predictionType = kanRows.length ? "kan" : "call";
     candidate.handValidation = validateDiscardHand(candidate);

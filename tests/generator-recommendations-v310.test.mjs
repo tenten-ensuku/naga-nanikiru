@@ -1,3 +1,4 @@
+import '../public/miai-view-v390.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -21,7 +22,7 @@ function harness(reported = ['ニシキ', 'カガシ']) {
   };
   vm.createContext(context);
   vm.runInContext(fs.readFileSync(new URL('../public/naga-board-v248.js', import.meta.url),'utf8'), context);
-  context.window = { NagaBoardV248: context.NagaBoardV248, MinkiruNagaLossV382: globalThis.MinkiruNagaLossV382 };
+  context.window = { NagaBoardV248: context.NagaBoardV248, MinkiruNagaLossV382: globalThis.MinkiruNagaLossV382, MinkiruMiaiViewV390: globalThis.MinkiruMiaiViewV390 };
   vm.runInContext(source, context);
   return context;
 }

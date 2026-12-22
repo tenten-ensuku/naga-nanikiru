@@ -1,3 +1,4 @@
+import '../public/miai-view-v390.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -65,7 +66,7 @@ test('preview model defaults to extraction choice, switches per candidate and le
   const source=names.map(name=>html.match(new RegExp(`      function ${name}\\([^]*?\\n      \\}`))[0]).join('\n');
   const candidate={id:'a',models,probabilities,boardScene:scene,actualDiscard:'man5',ts:0,tv:0};
   const h={generatorReportedModelNamesV46:()=>models.map(m=>m.name),selectedGeneratorModelNamesV46:()=>['カガシ'],generatorPreviewModelsV311:new Map(),generatorCandidatesV44:[candidate,{...candidate,id:'b'}],
-    generatorReportV44:{pred:[[{info:{msg:{next_tsumogiri:true}}}]]},window:{NagaBoardV248:boardRenderer,MinkiruNagaLossV382:globalThis.MinkiruNagaLossV382}};
+    generatorReportV44:{pred:[[{info:{msg:{next_tsumogiri:true}}}]]},window:{NagaBoardV248:boardRenderer,MinkiruNagaLossV382:globalThis.MinkiruNagaLossV382,MinkiruMiaiViewV390:globalThis.MinkiruMiaiViewV390}};
   vm.runInNewContext(source,h);assert.equal(h.generatorCandidateModelIndexV311(candidate),2);
   const overlay={innerHTML:''},draft={value:'入力中'},checkbox={checked:true},article={querySelector:selector=>selector==='.candidate-board-bars-v310'?overlay:null,draft,checkbox};
   h.changeGeneratorPreviewModelV311({dataset:{generatorPreviewModelV311:'0'},value:'ヒバカリ',closest:()=>article});

@@ -54,10 +54,47 @@
     return { events, sources };
   }
 
-  const isDecision = (entry, seat) => {
-    const msg = message(entry);
-    return Boolean(entry && (entry.dahai_pred || entry.dahai_detail) && msg && msg.actor === seat && ["tsumo", "chi", "pon"].includes(msg.type));
-  };
+  const isOwnTurn = (msg, seat) => Boolean(msg && msg.actor === seat && ["tsumo", "chi", "pon"].includes(msg.type));
+  const bp = value => Math.round((Number(value) || 0) * 10000);
+  const padSet = (list, index, value) => { while (list.length < index) list.push(null); list[index] = value; };
+  const tileNumber = pai => Number(String(pai || "").charAt(0));
+
+  // V390: Miai's own way of showing a decision. Miai C pays +45/+15/-15/-45 pt
+  // (bot weights [3,3,9,1]); one reward unit is 12500*16/(1.5*10000) pt.
+  // E[V] is the mean of value_probs over [-6, 9]; an action's loss is
+  // (best logit - its logit) x temperature (reward units per nat).
+  const PT_PER_UNIT = 12500 * 16 / (1.5 * 10000);
+  const VALUE_SUPPORT = [-6, 9];
+  const round = (value, digits) => Math.round(value * 10 ** digits) / 10 ** digits;
+  function viewFrom(result) {
+    const merged = new Map();
+    for (const candidate of result?.top_k || []) {
+      const event = candidate.mjai;
+      if (!event || !event.type) continue;
+      const consumed = Array.isArray(event.consumed) ? event.consumed.slice().sort() : [];
+      const key = [event.type, event.pai || "", consumed.join(",")].join("|");
+      const item = merged.get(key) || { type: event.type, pai: event.pai || null, consumed, prob: 0, logit: -Infinity };
+      item.prob += Number(candidate.prob) || 0;
+      item.logit = Math.max(item.logit, Number(candidate.logit));
+      merged.set(key, item);
+    }
+    const items = [...merged.values()].sort((a, b) => b.prob - a.prob);
+    if (!items.length) return null;
+    const best = Math.max(...items.map(item => item.logit));
+    const temperature = Number(result.temperature);
+    const values = Array.isArray(result.value_probs) ? result.value_probs : null;
+    const ev = values && values.length > 1
+      ? values.reduce((sum, p, i) => sum + p * (VALUE_SUPPORT[0] + i * (VALUE_SUPPORT[1] - VALUE_SUPPORT[0]) / (values.length - 1)), 0) * PT_PER_UNIT
+      : null;
+    return {
+      ev: ev == null ? null : round(ev, 2),
+      actions: items.filter((item, i) => i < 3 || item.prob >= 0.001).slice(0, 10).map(item => ({
+        type: item.type, pai: item.pai, consumed: item.consumed,
+        prob: round(item.prob * 100, 1),
+        loss: Number.isFinite(temperature) && Number.isFinite(item.logit) ? round((best - item.logit) * temperature * PT_PER_UNIT, 2) : null
+      }))
+    };
+  }
 
   // [dama, riichi] x 37 columns in basis points, like NAGA's dahai_detail.
   function detailFrom(result) {
@@ -74,7 +111,29 @@
     return { detail: detail.map(row => row.map(value => Math.round(value * 10000))), best };
   }
 
-  // Adds Miai as model index N (after the NAGA types) for the analysed seat.
+  const sumOf = (result, test) => (result?.top_k || []).reduce((sum, candidate) => sum + (candidate.mjai && test(candidate.mjai) ? Number(candidate.prob) || 0 : 0), 0);
+
+  // NAGA huro codes: 0 pass, 1-3 chi (called tile low/middle/high), 4 pon, 5 daiminkan.
+  function huroRowFrom(result) {
+    const row = {};
+    for (const candidate of result?.top_k || []) {
+      const event = candidate.mjai;
+      if (!event) continue;
+      let code = null;
+      if (event.type === "none") code = 0;
+      else if (event.type === "pon") code = 4;
+      else if (event.type === "daiminkan") code = 5;
+      else if (event.type === "chi") {
+        const called = tileNumber(event.pai), others = (event.consumed || []).map(tileNumber);
+        code = others.every(n => called < n) ? 1 : others.every(n => called > n) ? 3 : 2;
+      }
+      if (code != null) row[code] = (row[code] || 0) + (Number(candidate.prob) || 0);
+    }
+    return Object.fromEntries(Object.entries(row).map(([code, value]) => [code, bp(value)]));
+  }
+
+  // Adds Miai as model index N (after the NAGA types) for the analysed seat:
+  // discards with riichi, kan, tsumo/ron, nine-terminal draws and calls.
   function augmentReport(report, seat, results, sources) {
     const copy = structuredClone(report);
     const index = modelNames(copy).length;
@@ -84,20 +143,46 @@
       const source = sources[position];
       if (!source || !result?.acted) return;
       const entry = copy.pred?.[source.k]?.[source.i];
-      if (!isDecision(entry, seat)) return;
-      const { detail, best } = detailFrom(result);
-      if (!best) return;
-      if (!entry.dahai_detail || typeof entry.dahai_detail !== "object") entry.dahai_detail = {};
-      entry.dahai_detail[index] = detail;
-      if (Array.isArray(entry.dahai_pred)) {
-        while (entry.dahai_pred.length < index) entry.dahai_pred.push(null);
-        entry.dahai_pred[index] = null;
-      }
       const msg = message(entry);
-      if (Array.isArray(msg.pred_dahai)) {
-        while (msg.pred_dahai.length < index) msg.pred_dahai.push(null);
-        msg.pred_dahai[index] = best;
+      if (!entry || !msg) return;
+      let used = false;
+      if (isOwnTurn(msg, seat) && (entry.dahai_pred || entry.dahai_detail || Array.isArray(entry.kan))) {
+        const { detail, best } = detailFrom(result);
+        if (best && (entry.dahai_pred || entry.dahai_detail)) {
+          if (!entry.dahai_detail || typeof entry.dahai_detail !== "object") entry.dahai_detail = {};
+          entry.dahai_detail[index] = detail;
+          if (Array.isArray(entry.dahai_pred)) padSet(entry.dahai_pred, index, null);
+          if (Array.isArray(msg.pred_dahai)) padSet(msg.pred_dahai, index, best);
+          if (Array.isArray(entry.reach)) padSet(entry.reach, index, detail[1].reduce((sum, value) => sum + value, 0));
+          used = true;
+        }
+        if (Array.isArray(entry.kan)) {
+          const ankan = bp(sumOf(result, event => event.type === "ankan")), kakan = bp(sumOf(result, event => event.type === "kakan"));
+          padSet(entry.kan, index, { 0: Math.max(0, 10000 - ankan - kakan), 1: ankan, ...(kakan ? { 2: kakan } : {}) });
+          used = true;
+        }
+        ["ankan", "kakan"].forEach(kind => {
+          if (!Array.isArray(entry[`${kind}_pai`])) return;
+          const choices = {};
+          (result.top_k || []).forEach(candidate => {
+            const event = candidate.mjai;
+            if (event?.type !== kind) return;
+            const tile = kind === "kakan" ? event.pai : (event.consumed || [])[0];
+            if (tile) choices[tile] = (choices[tile] || 0) + bp(candidate.prob);
+          });
+          padSet(entry[`${kind}_pai`], index, choices);
+        });
+        if (Array.isArray(entry.kyushu)) padSet(entry.kyushu, index, bp(sumOf(result, event => event.type === "ryukyoku")));
+      } else if (msg.actor !== seat && Array.isArray(entry.huro?.[seat])) {
+        padSet(entry.huro[seat], index, huroRowFrom(result));
+        used = true;
       }
+      if (Array.isArray(entry.hora?.[seat])) {
+        padSet(entry.hora[seat], index, bp(sumOf(result, event => event.type === "hora")));
+        used = true;
+      }
+      if (!used) return;
+      entry.miai_view = viewFrom(result);
       decisions += 1;
     });
     copy.miai = { model: MODEL_NAME, seat, decisions, index };
@@ -160,7 +245,7 @@
       await Promise.all(clients.map(async client => {
         while (next < chunks.length) {
           const chunk = chunks[next++];
-          const output = await client.analyzeLog([{ type: "start_game" }, ...chunk.map(index => events[index])]);
+          const output = await client.analyzeLog([{ type: "start_game" }, ...chunk.map(index => events[index])], { withOutcome: true });
           chunk.forEach((index, offset) => { results[index] = output[offset + 1]; });
           done += 1;
           onProgress?.({ stage: "analyze", done, total: chunks.length });
@@ -174,5 +259,5 @@
     }
   }
 
-  root.MinkiruMiaiV389 = Object.freeze({ MODEL_NAME, BOT, MODEL_URL, MODEL_SHA256, seatEvents, kyokuChunks, augmentReport, detailFrom, modelNames, workerCount, analyze });
+  root.MinkiruMiaiV389 = Object.freeze({ MODEL_NAME, BOT, MODEL_URL, MODEL_SHA256, seatEvents, kyokuChunks, augmentReport, detailFrom, huroRowFrom, viewFrom, modelNames, workerCount, analyze });
 })(globalThis);

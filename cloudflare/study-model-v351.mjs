@@ -1,18 +1,31 @@
 import {ApiError,requireActor,canAccessCollection,canManageCollectionContent} from './access.mjs';
 export const STUDY_MODEL_READ_RPCS=new Set(['get_collection_study_model']);
 export const STUDY_MODEL_WRITE_RPCS=new Set(['save_collection_study_model','set_collection_default_model']);
-const names=new Set(['ニシキ','ヒバカリ','カガシ','アナンタ','ウロボロス','ガンマ','オメガ']);
+const names=new Set(['ニシキ','ヒバカリ','カガシ','アナンタ','ウロボロス','ガンマ','オメガ','Miai C']);
 const schemas=new WeakMap();
 // Additive, fixed schema only. Existing question and history tables are untouched.
+const tableSql=allowed=>({
+ collection_study_models:`CREATE TABLE IF NOT EXISTS collection_study_models (collection_id TEXT PRIMARY KEY REFERENCES collections(id) ON DELETE CASCADE,default_model TEXT NOT NULL CHECK(default_model IN (${allowed})))`,
+ study_model_preferences:`CREATE TABLE IF NOT EXISTS study_model_preferences (user_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,collection_id TEXT NOT NULL REFERENCES collections(id) ON DELETE CASCADE,model TEXT NOT NULL CHECK(model IN (${allowed})),PRIMARY KEY(user_id,collection_id))`
+});
+const tableColumns={collection_study_models:'collection_id,default_model',study_model_preferences:'user_id,collection_id,model'};
 export function ensureStudyModelSchema(db){
  if(!schemas.has(db))schemas.set(db,(async()=>{
-  const rows=(await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('collection_study_models','study_model_preferences')").all()).results||[];
-  if(rows.length===2)return;
-  const allowed=[...names].map(name=>`'${name}'`).join(',');
-  await db.batch([
-   db.prepare(`CREATE TABLE IF NOT EXISTS collection_study_models (collection_id TEXT PRIMARY KEY REFERENCES collections(id) ON DELETE CASCADE,default_model TEXT NOT NULL CHECK(default_model IN (${allowed})))`),
-   db.prepare(`CREATE TABLE IF NOT EXISTS study_model_preferences (user_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,collection_id TEXT NOT NULL REFERENCES collections(id) ON DELETE CASCADE,model TEXT NOT NULL CHECK(model IN (${allowed})),PRIMARY KEY(user_id,collection_id))`)
-  ]);
+  const rows=(await db.prepare("SELECT name,sql FROM sqlite_master WHERE type='table' AND name IN ('collection_study_models','study_model_preferences')").all()).results||[];
+  const allowed=[...names].map(name=>`'${name}'`).join(','),sql=tableSql(allowed),statements=[];
+  for(const table of Object.keys(sql)){
+   const row=rows.find(item=>item.name===table);
+   if(!row){statements.push(db.prepare(sql[table]));continue;}
+   if(String(row.sql||'').includes("'Miai C'"))continue;
+   // V390: SQLite cannot widen a CHECK list, so the small table is rebuilt in one batch with every row kept.
+   statements.push(
+    db.prepare(sql[table].replace(`IF NOT EXISTS ${table} `,`${table}_v390 `)),
+    db.prepare(`INSERT INTO ${table}_v390(${tableColumns[table]}) SELECT ${tableColumns[table]} FROM ${table}`),
+    db.prepare(`DROP TABLE ${table}`),
+    db.prepare(`ALTER TABLE ${table}_v390 RENAME TO ${table}`)
+   );
+  }
+  if(statements.length)await db.batch(statements);
  })().catch(error=>{schemas.delete(db);throw error;}));
  return schemas.get(db);
 }

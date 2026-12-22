@@ -1,6 +1,6 @@
 (function(root){
  'use strict';
- const names=Object.freeze(['ニシキ','ヒバカリ','カガシ','アナンタ','ウロボロス','ガンマ','オメガ']);
+ const names=Object.freeze(['ニシキ','ヒバカリ','カガシ','アナンタ','ウロボロス','ガンマ','オメガ','Miai C']);
  function resolve(question,preferred){
   const models=question.models||[];
   let index=models.findIndex(model=>model.name===preferred);

@@ -76,9 +76,10 @@
     if(scene.hand.draw)values.push({tile:scene.hand.draw,index:scene.hand.tiles.length,x:hands[0][0]+scene.hand.tiles.length*TW+Math.floor(TW/2),y:hands[0][1],draw:true});
     return values;
   }
-  function discardBars(position,{models=[],probabilities={},selectedModel=0}={}) {
+  function discardBars(position,{models=[],probabilities={},selectedModel=0,referenceOnly=false}={}) {
     const selectedColumn=models.findIndex((model,column)=>(model.index??column)===selectedModel);
-    if(selectedColumn<0)return '';
+    // V390: with Miai C as the grading basis, NAGA bars stay as thin reference bars.
+    if(selectedColumn<0&&!(referenceOnly&&models.length))return '';
     // NAGA report viewer 1.1.3: renderDahaiGraph / _renderTehaiRect.
     // A 100% bar is one tile high; the selected bar is 1.7 times wider.
     const count=models.length,gap=.5,ratio=1.7;

@@ -1,3 +1,4 @@
+import '../public/miai-view-v390.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -68,7 +69,7 @@ test('the ordinary answer tile uses the same NAGA bar geometry, including a zero
 test('revealing a repeated tile highlights only the recommended draw and the actual answer slot',()=>{
   const html=fs.readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
   const source=html.match(/      function tileButtonV16\([^]*?\n      \}/)[0];
-  const context={SCENE:{models:[{name:'ニシキ',recommendation:'man5'}],draw:'man5',handBeforeDraw:['man5','man5'],probabilities:{man5:[60]}},state:{revealed:true,selectedIndex:1,judgeModel:0},window:{MinkiruNagaLossV382:globalThis.MinkiruNagaLossV382,NagaBoardV248:renderer},displayHandSlotsV212:()=>null,sortHandV20:tiles=>tiles,displayConcealedHandV143:q=>q.handBeforeDraw,tileLabel:x=>x,tileImage:x=>`<img src="tiles/${x}-66-90-l.png">`};
+  const context={SCENE:{models:[{name:'ニシキ',recommendation:'man5'}],draw:'man5',handBeforeDraw:['man5','man5'],probabilities:{man5:[60]}},state:{revealed:true,selectedIndex:1,judgeModel:0},window:{MinkiruNagaLossV382:globalThis.MinkiruNagaLossV382,MinkiruMiaiViewV390:globalThis.MinkiruMiaiViewV390,NagaBoardV248:renderer},displayHandSlotsV212:()=>null,sortHandV20:tiles=>tiles,displayConcealedHandV143:q=>q.handBeforeDraw,tileLabel:x=>x,tileImage:x=>`<img src="tiles/${x}-66-90-l.png">`};
   context.window.MinkiruDoraSheenV333=globalThis.MinkiruDoraSheenV333;
   vm.runInNewContext(source,context);
   const first=context.tileButtonV16('man5',0),answer=context.tileButtonV16('man5',1),draw=context.tileButtonV16('man5',2,true);
@@ -80,7 +81,7 @@ test('answer rendering uses the common graph and preserves both current and hist
   const html=fs.readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
   const source=html.match(/      function renderAnswerV16\([^]*?\n      \}/)[0];
   const elements=Object.fromEntries(['answerStrip','commentsPanel','nextQuestionButton','nextQuestionBottomButton','answerTitle','answerDetail','answerComparison','riichiPanels'].map(id=>[id,{}]));
-  const context={document:{getElementById:id=>elements[id]},state:{revealed:true,judgeModel:0},SCENE:{...q,actualCallAction:'pass'},window:{MinkiruNagaLossV382:globalThis.MinkiruNagaLossV382,NagaBoardV248:renderer},renderAnswerConfirmationV41(){},renderChoiceScoreV16(){},recommendedRiichiV16:()=>false,selectedCallActionV112:()=> 'call',callActionRecommendationV112:()=> 'call',callBinaryKindV128:x=>x,callBinaryLabelV128:x=>x==='pass'?'スルー':'鳴く',normalizeCallActionV112:x=>x,tileLabel:x=>x,nextButtonLabelV44:()=> '次の問題へ',renderComments(){},refreshQuestionPollStatsV110(){}};
+  const context={document:{getElementById:id=>elements[id]},state:{revealed:true,judgeModel:0},SCENE:{...q,actualCallAction:'pass'},window:{MinkiruNagaLossV382:globalThis.MinkiruNagaLossV382,MinkiruMiaiViewV390:globalThis.MinkiruMiaiViewV390,NagaBoardV248:renderer},renderAnswerConfirmationV41(){},renderChoiceScoreV16(){},recommendedRiichiV16:()=>false,selectedCallActionV112:()=> 'call',callActionRecommendationV112:()=> 'call',callBinaryKindV128:x=>x,callBinaryLabelV128:x=>x==='pass'?'スルー':'鳴く',normalizeCallActionV112:x=>x,tileLabel:x=>x,nextButtonLabelV44:()=> '次の問題へ',renderComments(){},refreshQuestionPollStatsV110(){}};
   vm.runInNewContext(source,context);context.renderAnswerV16();
   assert.match(elements.answerComparison.innerHTML,/あなたの選択[^]*鳴く/);assert.match(elements.answerComparison.innerHTML,/当時の選択[^]*スルー/);
   assert.match(elements.riichiPanels.innerHTML,/data-judgment-code="1"/);assert.doesNotMatch(source,/recordAnswer|fetch\(|state\.judgeModel\s*=/);
@@ -90,7 +91,7 @@ test('answer cards display independent current, historical and model riichi deci
   const html=fs.readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
   const elements=Object.fromEntries(['answerStrip','commentsPanel','nextQuestionButton','nextQuestionBottomButton','answerTitle','answerDetail','answerComparison','riichiPanels'].map(id=>[id,{}]));
   const scene={decisionType:'discard',hasRiichiJudgment:true,actualDiscard:'man5',actualReach:true,reach:[9000,1000,5000],models:['ニシキ','ヒバカリ','カガシ'].map(name=>({name,recommendation:'man5'}))};
-  const context={document:{getElementById:id=>elements[id]},state:{revealed:true,judgeModel:0,selected:'man5',riichi:false},SCENE:scene,window:{MinkiruNagaLossV382:globalThis.MinkiruNagaLossV382,NagaBoardV248:renderer},renderAnswerConfirmationV41(){},renderChoiceScoreV16(){},priorityIndicesV16:()=>[0,1,2],tileImage:x=>`<img alt="${x}">`,tileLabel:x=>x,nextButtonLabelV44:()=> '次の問題へ',renderComments(){},refreshQuestionPollStatsV110(){}};
+  const context={document:{getElementById:id=>elements[id]},state:{revealed:true,judgeModel:0,selected:'man5',riichi:false},SCENE:scene,window:{MinkiruNagaLossV382:globalThis.MinkiruNagaLossV382,MinkiruMiaiViewV390:globalThis.MinkiruMiaiViewV390,NagaBoardV248:renderer},renderAnswerConfirmationV41(){},renderChoiceScoreV16(){},priorityIndicesV16:()=>[0,1,2],tileImage:x=>`<img alt="${x}">`,tileLabel:x=>x,nextButtonLabelV44:()=> '次の問題へ',renderComments(){},refreshQuestionPollStatsV110(){}};
   vm.createContext(context);
   for(const name of ['riichiLabel','hasReachV16','questionRiichiRecommendationV349','recommendedRiichiV16','riichiChoiceLabelV348','riichiChoiceMarkupV348','renderAnswerV16','choiceScoreV16','scoreForQuestionV16']){
     const source=html.match(new RegExp(`    (?:  )?function ${name}\\([^]*?\\n    (?:  )?\\}`))[0];vm.runInContext(source,context);

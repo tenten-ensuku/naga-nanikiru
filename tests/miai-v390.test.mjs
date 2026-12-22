@@ -1,0 +1,138 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import vm from "node:vm";
+import { generator } from "../scripts/naga-generator-runtime.mjs";
+import { testD1 } from "./helpers/cloudflare-d1.mjs";
+import { studyModelRpc } from "../cloudflare/study-model-v351.mjs";
+import { cssSection } from "./helpers/app-css.mjs";
+
+const root = new URL("../", import.meta.url);
+const read = path => readFile(new URL(path, root), "utf8");
+const report = JSON.parse(await read("tests/fixtures/naga-loss-v382-report.json"));
+const html = await read("public/index.html");
+
+async function modules() {
+  const context = { structuredClone };
+  vm.runInNewContext(await read("public/naga-generator-v44.js"), context);
+  vm.runInNewContext(await read("public/miai-v389.js"), context);
+  vm.runInNewContext(await read("public/miai-view-v390.js"), context);
+  vm.runInNewContext(await read("public/study-model-v351.js"), context);
+  return context;
+}
+const candidate = (type, pai, prob, logit, extra = {}) => ({ prob, logit, mjai: { type, pai, ...extra } });
+
+test("V390 E[V] and pt loss follow Miai C's scale", async () => {
+  const { MinkiruMiaiV389: miai } = await modules();
+  const values = Array(64).fill(0); values[24] = 1; // -6 + 24*15/63 = -0.2857 units
+  const view = miai.viewFrom({ temperature: 0.003, value_probs: values, top_k: [
+    candidate("dahai", "9p", 0.8, 2.0, { tsumogiri: false }),
+    candidate("dahai", "9p", 0.05, 1.0, { tsumogiri: true }),
+    candidate("dahai", "C", 0.1, 0.0, { tsumogiri: false }),
+    candidate("reach_dahai", "C", 0.05, -1.0, { tsumogiri: false })
+  ] });
+  assert.equal(view.ev, Math.round(-0.2857142857 * 13.3333333333 * 100) / 100);
+  assert.equal(view.actions[0].pai, "9p");
+  assert.equal(view.actions[0].prob, 85, "tsumogiri and tedashi of one tile are one action");
+  assert.equal(view.actions[0].loss, 0);
+  const chun = view.actions.find(action => action.type === "dahai" && action.pai === "C");
+  assert.equal(chun.loss, Math.round(2 * 0.003 * 13.3333333333 * 100) / 100);
+  assert.equal(miai.viewFrom({ top_k: [] }), null);
+});
+
+test("V390 calls, riichi, kan and ron reach NAGA's shapes for Miai C", async () => {
+  const { MinkiruMiaiV389: miai } = await modules();
+  assert.deepEqual({ ...miai.huroRowFrom({ top_k: [
+    candidate("none", undefined, 0.6, 1),
+    candidate("chi", "7p", 0.3, 0, { consumed: ["8p", "9p"] }),
+    candidate("chi", "8p", 0.05, 0, { consumed: ["7p", "9p"] }),
+    candidate("chi", "9p", 0.03, 0, { consumed: ["7p", "8p"] }),
+    candidate("pon", "7p", 0.02, 0, { consumed: ["7p", "7p"] })
+  ] }) }, { 0: 6000, 1: 3000, 2: 500, 3: 300, 4: 200 });
+
+  const copy = structuredClone(report);
+  const kyoku = copy.pred[1];
+  const other = kyoku.findIndex(entry => entry.info?.msg?.type === "dahai" && entry.info.msg.actor !== 2);
+  kyoku[other].huro = { 2: [{ 0: 9000, 4: 1000 }, { 0: 9900, 4: 100 }, { 0: 9500, 4: 500 }] };
+  const { events, sources } = miai.seatEvents(copy, 2);
+  const results = events.map((event, position) => {
+    const source = sources[position];
+    if (source && source.k === 1 && source.i === other) return { acted: true, temperature: 0.002, value_probs: null, top_k: [candidate("pon", event.pai, 0.7, 2, { consumed: [event.pai, event.pai] }), candidate("none", undefined, 0.3, 1)] };
+    if (event.type === "tsumo" && event.actor === 2) return { acted: true, temperature: 0.002, top_k: [candidate("reach_dahai", "P", 0.9, 3, { tsumogiri: false }), candidate("dahai", "P", 0.1, 1, { tsumogiri: false })] };
+    return { acted: false, top_k: [] };
+  });
+  const augmented = miai.augmentReport(copy, 2, results, sources);
+  assert.deepEqual({ ...augmented.pred[1][other].huro[2][3] }, { 0: 3000, 4: 7000 });
+  assert.equal(augmented.pred[1][other].miai_view.actions[0].type, "pon");
+
+  const call = generator.sceneCandidate(augmented, { reportId: "fixture", tw: 2, ts: 1, tv: other });
+  assert.equal(call.decisionType, "call");
+  assert.equal(call.models.at(-1).name, "Miai C");
+  assert.equal(call.callRecommendedActions.at(-1), "call");
+  assert.equal(call.miai.actions[0].type, "pon");
+
+  const discard = generator.sceneCandidate(augmented, { reportId: "fixture", tw: 2, ts: 1, tv: 19 });
+  assert.equal(discard.models.at(-1).riichi, true, "Miai's riichi is its recommendation");
+  assert.equal(discard.reach.at(-1), 9000);
+  assert.equal(discard.miai.actions[0].type, "reach_dahai");
+});
+
+test("V390 the Miai card compares the answer like Miai's viewer", async () => {
+  const context = await modules();
+  const view = context.MinkiruMiaiViewV390;
+  const question = { decisionType: "discard", models: [{ name: "ニシキ" }, { name: "Miai C" }], miai: { ev: -0.4, actions: [
+    { type: "dahai", pai: "9p", consumed: [], prob: 88.9, loss: 0 },
+    { type: "dahai", pai: "C", consumed: [], prob: 10.1, loss: 0.1 },
+    { type: "reach_dahai", pai: "C", consumed: [], prob: 1, loss: 0.62 }
+  ] } };
+  assert.deepEqual([...view.barIndices(question)], [0]);
+  assert.deepEqual([...view.barModels(question).map(model => model.index)], [0]);
+  const differ = view.markup(question, { choice: { tile: "ji7", riichi: false }, actual: { tile: "pin9", riichi: false } });
+  assert.match(differ, /Miai C/);
+  assert.match(differ, /E\[V\] = −0\.4pt/);
+  assert.match(differ, /あなた：不一致/);
+  assert.match(differ, /▲0\.1pt/);
+  assert.match(differ, /≠/);
+  assert.match(differ, /<em>当時<\/em>/);
+  const same = view.markup(question, { choice: { tile: "pin9", riichi: false } });
+  assert.match(same, /あなた：一致/);
+  assert.match(same, /miai-sep-v390" aria-hidden="true">=/);
+  assert.match(view.markup(question, { choice: { tile: "ji7", riichi: true } }), /▲0\.6pt/);
+  assert.equal(view.markup({ models: [] }, {}), "");
+  const call = { decisionType: "call", miai: { ev: 0, actions: [{ type: "chi", pai: "7p", consumed: ["8p", "9p"], prob: 70, loss: 0 }, { type: "none", pai: null, consumed: [], prob: 30, loss: 0.3 }] } };
+  assert.match(view.markup(call, { choice: { call: "pass" } }), /スルー[\s\S]*▲0\.3pt/);
+  assert.match(view.markup(call, { choice: { call: "call:1" } }), /あなた：一致/);
+  assert.equal(view.callCode({ type: "chi", pai: "8p", consumed: ["7p", "9p"] }), 2);
+});
+
+test("V390 Miai C is a book grading basis; old tables are widened without losing rows", async () => {
+  const { MinkiruStudyModelV351: study } = await modules();
+  assert.ok(study.names.includes("Miai C"));
+  const db = testD1();
+  try {
+    for (const id of ["owner", "alice"]) db.sqlite.prepare("INSERT INTO profiles(id,display_name) VALUES(?,?)").run(id, id);
+    db.sqlite.prepare("INSERT INTO collections(id,owner_id,title,share_slug,visibility,published_at) VALUES('book','owner','book','book','public','2026-10-14')").run();
+    db.sqlite.prepare("INSERT INTO collection_study_models(collection_id,default_model) VALUES('book','アナンタ')").run();
+    db.sqlite.prepare("INSERT INTO study_model_preferences(user_id,collection_id,model) VALUES('alice','book','ウロボロス')").run();
+    assert.throws(() => db.sqlite.prepare("UPDATE study_model_preferences SET model='Miai C'").run(), /CHECK/);
+    const rpc = (name, actor, model) => studyModelRpc(name, { p_share_slug: "book", ...(model !== undefined ? { p_model: model } : {}) }, { db, actor: { id: actor } });
+    assert.deepEqual(await rpc("get_collection_study_model", "alice"), { default_model: "アナンタ", preferred_model: "ウロボロス" });
+    await rpc("save_collection_study_model", "alice", "Miai C");
+    await rpc("set_collection_default_model", "owner", "Miai C");
+    assert.deepEqual(await rpc("get_collection_study_model", "alice"), { default_model: "Miai C", preferred_model: "Miai C" });
+    assert.throws(() => db.sqlite.prepare("UPDATE study_model_preferences SET model='unknown'").run(), /CHECK/);
+    assert.equal(db.sqlite.prepare("SELECT COUNT(*) n FROM sqlite_master WHERE name LIKE '%_v390'").get().n, 0);
+  } finally { db.close(); }
+});
+
+test("V390 screens show Miai as its card and keep NAGA bars", async () => {
+  assert.match(html, /<script src="miai-view-v390\.js\?v=\d+"><\/script>/);
+  assert.match(html, /return window\.MinkiruMiaiViewV390\.barIndices\(SCENE, priorityIndicesV16\(\)\);/);
+  assert.match(html, /models: window\.MinkiruMiaiViewV390\.barModels\(SCENE\), probabilities/);
+  assert.equal(html.match(/judgmentMarkup\(SCENE, \{models: window\.MinkiruMiaiViewV390\.barModels\(SCENE\)/g).length, 2);
+  assert.match(html, /<div class="answer-models-v350">\$\{modelCards\}<\/div>\$\{miaiPanel\}\$\{lossPanel\}/);
+  assert.match(html, /\$\{playerCallCard\}\$\{historicalCallCard\}\$\{miaiCallPanel\}/);
+  assert.match(html, /return `\$\{target\}\$\{graph\}\$\{miai\}`;/);
+  assert.match(await read("public/miai-v389.js"), /\{ withOutcome: true \}/);
+  assert.match(cssSection("miai-v389"), /\.miai-view-v390/);
+});
