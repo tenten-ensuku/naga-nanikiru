@@ -43,8 +43,9 @@
    38. 問題一覧の反応列（list-social-v376）
    39. 生徒の進捗の自分の行（student-self-v377）
    40. NAGAの損失評価（naga-loss-v382）
-   41. デザイン刷新（design-v379）
-   42. スマホの手牌トレイ（hand-tray-v379）
+   41. MiAi解析（miai-v389）
+   42. デザイン刷新（design-v379）
+   43. スマホの手牌トレイ（hand-tray-v379）
 */
 /* ===== index-inline ｜ 土台：色・文字・画面全体・問題画面・コメントの基本 ===== */
 
@@ -11195,6 +11196,14 @@ html[data-theme] .page.menu-active #menuPanel .student-row.is-self-v377 { border
 .naga-loss-bad-v382 { margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: #c62f2f; color: #fff; font-size: 11px; font-weight: 700; }
 .naga-loss-past-v382 { grid-column: 2; color: var(--mk-muted, #67717a); font-size: 12px; }
 .naga-loss-note-v382 { margin: 0; color: var(--mk-muted, #67717a); font-size: 11px; line-height: 1.5; }
+
+/* ===== miai-v389 ｜ MiAi解析 ===== */
+:root { --miai: #e5604d; }
+.model-miai, .candidate-rate-fill-v308.model-miai { background: var(--miai); }
+.generator-miai-option-v389 { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; column-gap: 8px; row-gap: 2px; font-weight: 700; }
+.generator-miai-option-v389 input { margin-top: 3px; }
+.generator-miai-option-v389 small { grid-column: 2; font-weight: 400; color: var(--mk-muted, #67717a); font-size: 12px; line-height: 1.5; }
+.generator-miai-option-v389 a { color: inherit; text-decoration: underline; }
 
 /* ===== design-v379 ｜ デザイン刷新（色・文字・ボタン・カード） ===== */
 /* V379: one design language on top of the accumulated feature styles.

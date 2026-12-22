@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>MiAi のライセンス｜みん切る</title>
+<style>body{max-width:760px;margin:0 auto;padding:24px 18px;font:15px/1.8 system-ui,sans-serif;color:#17212b}h1{font-size:22px}h2{font-size:17px;margin-top:28px}code{font-size:13px;word-break:break-all}</style>
+</head>
+<body>
+<h1>MiAi のライセンス</h1>
+<p>みん切るの「MiAi でも解析する」は、<strong>Miai Mahjong by nanomena</strong>（<a href="https://riichi.miai.moe/">https://riichi.miai.moe/</a>）の推論エンジンと学習済みモデルを使い、問題を作る人のブラウザの中で解析します。</p>
+
+<h2>学習済みモデル（Miai C）</h2>
+<p>ファイル：<code>riichi-4p-2613.safetensors</code>（Mikiri 2613、SHA-256 <code>18fcb4e40aab77cb4d652614c27719f87ad446c97b5a6a218fa3cb1c30ef6a69</code>）</p>
+<p>Copyright (c) 2026 nanomena。<a href="MODEL-LICENSE.txt">Miai Model License 1.0</a> のもとで配布されています。みん切るは重みを変更していません（改変・追加学習・蒸留なし）。</p>
+
+<h2>推論エンジン（Mikiri）</h2>
+<p>Copyright (c) 2026 nanomena。<a href="LICENSE-mikiri.txt">MIT License</a>。<a href="https://github.com/nanomena/mikiri">github.com/nanomena/mikiri</a> の v2613（コミット <code>5437f90729039208f87f6202024e7c02d82fdf59</code>）の <code>bindings/web</code> を、Emscripten 7.0.5 と TypeScript 5.7 で変更せずにビルドしました（C++ のリンクに <code>em++</code> を使用）。</p>
+
+<h2>みん切るでの使い方</h2>
+<p>MiAi の推奨は、NAGA の各タイプと並ぶ「Miai C」として表示します。MiAi の作者は、オンライン対局中のリアルタイム補助に使わないよう求めています。みん切るは対局後の復習のために使います。</p>
+</body>
+</html>

@@ -25,6 +25,13 @@ export const MIGRATION_IMPLEMENTATION_COMPLETE=false;
 export const STUDENT_FLOW_IMPLEMENTATION_COMPLETE=true;
 const readNames=new Set(READ_RPCS),writeNames=new Set(WRITE_RPCS);
 const builderNames=new Set(BUILDER_RPCS);
+const MIAI_MODEL_PATH='/miai/model/riichi-4p-2613.safetensors',MIAI_MODEL_KEY='miai/riichi-4p-2613.safetensors';
+async function miaiModel(request,env){
+  const session=await sessionFor(request,env);requireActor(session?.actor);
+  const object=request.method==='HEAD'?await env.IMAGES.head(MIAI_MODEL_KEY):await env.IMAGES.get(MIAI_MODEL_KEY);
+  if(!object)return json({error:'not_found'},404);
+  return new Response(request.method==='HEAD'?null:object.body,{headers:{...common,'Cache-Control':'private, max-age=31536000, immutable','Content-Type':'application/octet-stream','Content-Length':String(object.size)}});
+}
 const common={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin','X-Frame-Options':'DENY'};
 const ready=env=>env?.CUTOVER_READY==='true'&&!!env.DB&&/^\d{15,22}$/.test(env.DISCORD_CLIENT_ID||'')&&!!env.DISCORD_CLIENT_SECRET;
 const json=(data,status=200)=>Response.json(data,{status,headers:common});
@@ -75,7 +82,7 @@ export default {
     try{
       const url=new URL(request.url);
       if(url.pathname==='/guide/video/minkiru-promo.mp4')return new Response(request.method==='HEAD'?null:'This video has been withdrawn.',{status:410,headers:common});
-      if(url.pathname==='/health'&&request.method==='GET')return json({version:388,backend:'cloudflare',ready:ready(env),studentFlow:ready(env),signups:ready(env)&&env.SIGNUPS_ENABLED==='true',heavyOperations:generationEnabled(env),generation:generationEnabled(env),uploads:env.UPLOADS_ENABLED==='true',bulkImport:false,bot:env.DISCORD_SYNC_ENABLED==='true'&&!!env.DISCORD_SYNC_TOKEN});
+      if(url.pathname==='/health'&&request.method==='GET')return json({version:389,backend:'cloudflare',ready:ready(env),studentFlow:ready(env),signups:ready(env)&&env.SIGNUPS_ENABLED==='true',heavyOperations:generationEnabled(env),generation:generationEnabled(env),uploads:env.UPLOADS_ENABLED==='true',bulkImport:false,bot:env.DISCORD_SYNC_ENABLED==='true'&&!!env.DISCORD_SYNC_TOKEN});
       if(!ready(env))return json({error:'migration_not_ready',message:'移行確認中です。公開切替はまだ完了していません。'},503);
       if(url.origin!==env.APP_ORIGIN)throw new ApiError('origin_denied',403);
       if(url.pathname==='/naga-nanikiru'||url.pathname==='/naga-nanikiru/')return Response.redirect(url.origin+'/'+url.search,302);
@@ -89,6 +96,8 @@ export default {
         await limited(env.AUTH_LIMIT,request.headers.get('CF-Connecting-IP')||'unknown');return await startDiscord(request,env);
       }
       if(url.pathname==='/auth/discord/callback'&&request.method==='GET')return await finishDiscord(request,env);
+      // V389: Miai C weights (Miai Model License 1.0) for in-browser analysis; signed-in creators only.
+      if(url.pathname===MIAI_MODEL_PATH&&['GET','HEAD'].includes(request.method))return await miaiModel(request,env);
       if(url.pathname.startsWith('/v1/public/')&&['GET','HEAD'].includes(request.method))return await mediaRead(request,env,{actor:null})||json({error:'not_found'},404);
       if(url.pathname.startsWith('/api/bot/')){
         await authenticateDiscordBot(request,env);await limited(env.BOT_LIMIT,'discord-sync');
