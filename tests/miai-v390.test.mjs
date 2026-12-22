@@ -171,3 +171,17 @@ test('V392 Miai C discard probability fills the hand tile and labels the top cho
   assert.match(await readFile(new URL('../public/dora-sheen-v333.js', import.meta.url), 'utf8'), /'\.miai-gauge-wrap-v392','\.naga-tile-recommendations-v312'/);
   assert.match(await readFile(new URL('../public/hand-tray-v379.js', import.meta.url), 'utf8'), /miai-gauge-wrap-v392/);
 });
+
+test("V393 a call offer on a discard that ended the kyoku (ron) is not extracted", () => {
+  const copy = JSON.parse(JSON.stringify(report));
+  const kyoku = copy.pred[1];
+  const other = kyoku.findIndex(entry => entry.info?.msg?.type === "dahai" && entry.info.msg.actor !== 2);
+  kyoku[other].huro = { 2: [{ 0: 1000, 4: 9000 }, { 0: 1000, 4: 9000 }, { 0: 1000, 4: 9000 }] };
+  const kept = generator.sceneCandidate(copy, { reportId: "fixture", tw: 2, ts: 1, tv: other });
+  assert.equal(kept.discardEndedKyoku, false);
+  assert.ok(generator.extractBadMoves(copy, 2, { reportId: "fixture" }).some(c => c.decisionType === "call" && c.tv === other));
+  copy.pred[1] = kyoku.slice(0, other + 1);
+  const ended = generator.sceneCandidate(copy, { reportId: "fixture", tw: 2, ts: 1, tv: other });
+  assert.equal(ended.discardEndedKyoku, true);
+  assert.ok(!generator.extractBadMoves(copy, 2, { reportId: "fixture" }).some(c => c.decisionType === "call" && c.tv === other));
+});

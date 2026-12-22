@@ -1194,6 +1194,9 @@
       ? inferKanTile(entries, spec.tv, spec.tw, snapshot, message)
       : tileToAppCode(message.pai);
     candidate.draw = kanRows.length && message.type === "tsumo" ? tileToAppCode(message.pai) : null;
+    // V393: a discard that ended the kyoku (another player's ron, or an abortive
+    // draw) left no chance to call, so it is not a real call decision.
+    candidate.discardEndedKyoku = message.type === "dahai" && !entries.slice(spec.tv + 1).some(getMessage);
     candidate.actualCall = actual.called;
     candidate.actualCallCode = actual.code;
     candidate.actualCallType = actual.type;
@@ -1496,6 +1499,7 @@
           canonicalSceneUrl: sceneUrl(reportId, targetSeat, ts, tv)
         });
         if (!candidate) continue;
+        if (candidate.decisionType === "call" && candidate.discardEndedKyoku) continue;
         var sceneKey = reportId + "|" + targetSeat + "|" + ts + "|" + candidate.tv;
         if (seen[sceneKey]) continue;
         var analyzedModelNames = modelNames(report);
