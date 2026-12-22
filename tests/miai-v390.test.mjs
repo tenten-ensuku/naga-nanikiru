@@ -136,3 +136,21 @@ test("V390 screens show Miai as its card and keep NAGA bars", async () => {
   assert.match(await read("public/miai-v389.js"), /\{ withOutcome: true \}/);
   assert.match(cssSection("miai-v389"), /\.miai-view-v390/);
 });
+
+test('V391 extraction offers Miai C beside the NAGA types and turns on MiAi when it is chosen', async () => {
+  const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
+  assert.match(html, /reported\.length && !reported\.includes\("Miai C"\) \? \[\.\.\.reported, "Miai C"\] : reported/);
+  assert.match(html, /selectedGeneratorModelNamesV46\(\)\[0\] === "Miai C"\) \{\s*const miai = document\.getElementById\("generatorMiaiV389"\);\s*if \(miai\) miai\.checked = true;\s*if \(!generatorReportV44\?\.miai\)/);
+  assert.match(html, /generatorMiaiV389 = Boolean\(document\.getElementById\("generatorMiaiV389"\)\?\.checked\) \|\| selectedGeneratorModelNamesV46\(\)\[0\] === "Miai C";/);
+});
+
+test('V391 preview with Miai C frames its pick and keeps NAGA bars for reference', async () => {
+  const context = {};
+  vm.createContext(context);
+  vm.runInContext(await readFile(new URL('../public/naga-board-v248.js', import.meta.url), 'utf8'), context);
+  const scene = { hand: { tiles: ['man1', 'man2', 'pin9'], draw: 'sou1' } };
+  const svg = context.NagaBoardV248.recommendationsMarkup(scene, { models: [{ name: 'ニシキ', index: 0, recommendation: 'man1' }], probabilities: { man1: [60], man2: [30], pin9: [10] }, selectedModel: 5, reference: { name: 'Miai C', recommendation: 'pin9' } });
+  assert.match(svg, /表示モデル：Miai C/);
+  assert.match(svg, /data-recommendation-bar="0"/);
+  assert.equal(context.NagaBoardV248.recommendationsMarkup(scene, { models: [{ name: 'ニシキ', index: 0 }], selectedModel: 5 }), '');
+});

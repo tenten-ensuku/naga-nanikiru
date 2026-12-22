@@ -103,16 +103,18 @@
     const position={tile,index,x:0,y:TH};
     return `<svg class="naga-tile-recommendations-v312" viewBox="0 0 ${TW} ${2*TH}" preserveAspectRatio="none" aria-hidden="true">${discardBars(position,options)}${recommended?recommendationFrame(position,'naga',3,'#7c3be6'):''}${player?recommendationFrame(position,'player',2,'#ff0000'):''}</svg>`;
   }
-  function recommendationsMarkup(scene,{models=[],probabilities={},selectedModel=0,actualDiscard=null,actualTsumogiri=false}={}) {
+  function recommendationsMarkup(scene,{models=[],probabilities={},selectedModel=0,actualDiscard=null,actualTsumogiri=false,reference=null}={}) {
     const selectedColumn=models.findIndex((model,column)=>(model.index??column)===selectedModel);
-    if(selectedColumn<0)return '';
+    // V391: a model without bars (Miai C) still frames its pick; NAGA bars stay as reference.
+    if(selectedColumn<0&&!reference)return '';
+    const shown=selectedColumn<0?reference:models[selectedColumn];
     const positions=handPositions(scene),draw=positions.find(position=>position.draw);
-    const recommended=models[selectedColumn].recommendation;
+    const recommended=shown.recommendation;
     const recommendationPosition=draw?.tile===recommended?draw:positions.find(position=>!position.draw&&position.tile===recommended);
     const playerPosition=actualTsumogiri?draw?.tile===actualDiscard?draw:null:positions.find(position=>!position.draw&&position.tile===actualDiscard);
-    let out=`<svg class="naga-board-recommendations-v311" viewBox="0 0 ${W} ${H}" role="img" aria-label="NAGA打牌推奨度・赤枠はプレイヤー、紫枠はNAGA推奨"><title>表示モデル：${esc(models[selectedColumn].name)}</title>`;
+    let out=`<svg class="naga-board-recommendations-v311" viewBox="0 0 ${W} ${H}" role="img" aria-label="NAGA打牌推奨度・赤枠はプレイヤー、紫枠はNAGA推奨"><title>表示モデル：${esc(shown.name)}</title>`;
     for(const position of positions) {
-      out+=discardBars(position,{models,probabilities,selectedModel});
+      out+=discardBars(position,{models,probabilities,selectedModel,referenceOnly:Boolean(reference)});
       if(position===recommendationPosition)out+=recommendationFrame(position,'naga',3,'#7c3be6');
       if(position===playerPosition)out+=recommendationFrame(position,'player',2,'#ff0000');
     }
