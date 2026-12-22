@@ -17,7 +17,7 @@
   }
 
   function keyOf({ tiles, calls }) {
-    return tiles.map(b => [b.dataset.tileIndex, tileSource(b), b.className, b.disabled, b.closest(".draw-tile") ? 1 : 0].join(":")).join("|")
+    return tiles.map(b => [b.dataset.tileIndex, tileSource(b), b.className, b.disabled, b.closest(".draw-tile") ? 1 : 0, b.querySelector(".miai-gauge-wrap-v392")?.innerHTML || ""].join(":")).join("|")
       + "#" + calls.map(b => [b.dataset.callDecision, b.textContent, b.className, b.disabled].join(":")).join("|");
   }
 
@@ -44,6 +44,9 @@
       img.alt = "";
       img.draggable = false;
       button.append(img);
+      // V392: mirror the Miai C gauge as well.
+      const gauge = source.querySelector(".miai-gauge-wrap-v392");
+      if (gauge) button.append(gauge.cloneNode(true));
       button.addEventListener("click", () => source.click());
       tileRow.append(button);
     }

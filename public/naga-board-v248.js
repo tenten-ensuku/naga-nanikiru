@@ -103,7 +103,7 @@
     const position={tile,index,x:0,y:TH};
     return `<svg class="naga-tile-recommendations-v312" viewBox="0 0 ${TW} ${2*TH}" preserveAspectRatio="none" aria-hidden="true">${discardBars(position,options)}${recommended?recommendationFrame(position,'naga',3,'#7c3be6'):''}${player?recommendationFrame(position,'player',2,'#ff0000'):''}</svg>`;
   }
-  function recommendationsMarkup(scene,{models=[],probabilities={},selectedModel=0,actualDiscard=null,actualTsumogiri=false,reference=null}={}) {
+  function recommendationsMarkup(scene,{models=[],probabilities={},selectedModel=0,actualDiscard=null,actualTsumogiri=false,reference=null,gauges=null}={}) {
     const selectedColumn=models.findIndex((model,column)=>(model.index??column)===selectedModel);
     // V391: a model without bars (Miai C) still frames its pick; NAGA bars stay as reference.
     if(selectedColumn<0&&!reference)return '';
@@ -115,6 +115,9 @@
     let out=`<svg class="naga-board-recommendations-v311" viewBox="0 0 ${W} ${H}" role="img" aria-label="NAGA打牌推奨度・赤枠はプレイヤー、紫枠はNAGA推奨"><title>表示モデル：${esc(shown.name)}</title>`;
     for(const position of positions) {
       out+=discardBars(position,{models,probabilities,selectedModel,referenceOnly:Boolean(reference)});
+      // V392: Miai's discard probability as a yellow-green fill inside the tile (first copy, or the draw).
+      const gauge=gauges&&Number(gauges[position.tile]);
+      if(gauge>0&&position===(draw?.tile===position.tile?draw:positions.find(p=>!p.draw&&p.tile===position.tile))){const h=(TH-4)*Math.min(100,gauge)/100;out+=`<rect data-miai-gauge="${position.index}" x="${position.x+2}" y="${position.y+TH-2-h}" width="${TW-4}" height="${h}" fill="rgb(150,212,70)" fill-opacity="0.55" style="mix-blend-mode:multiply"/>`;}
       if(position===recommendationPosition)out+=recommendationFrame(position,'naga',3,'#7c3be6');
       if(position===playerPosition)out+=recommendationFrame(position,'player',2,'#ff0000');
     }

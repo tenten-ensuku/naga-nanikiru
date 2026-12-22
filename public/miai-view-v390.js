@@ -106,5 +106,26 @@
     return `<section class="miai-view-v390" aria-label="Miai Cの推奨"><div class="miai-card-v390">${side("is-pick", MODEL_NAME, ev, top, question, tileImage)}${compare ? `<span class="miai-sep-v390" aria-hidden="true">${same ? "=" : "≠"}</span>${compare}` : ""}</div><ol class="miai-list-v390">${rows}</ol><p class="miai-note-v390">数字は選ぶ確率、▲は最善手との期待値の差（pt）。解析AI：Miai Mahjong by nanomena</p></section>`;
   }
 
-  root.MinkiruMiaiViewV390 = Object.freeze({ MODEL_NAME, has, isMiai, miaiIndex, barIndices, barModels, recommendation, matches, find, callCode, tilesOf, verbOf, markup });
+  // V392: like Miai's hand view, each discard's probability fills its tile from
+  // the bottom in yellow-green; the top choice also gets a percent label.
+  function discardShares(question) {
+    const shares = {};
+    if (!has(question)) return shares;
+    for (const action of question.miai.actions) {
+      if (!["dahai", "reach_dahai"].includes(action.type)) continue;
+      const tile = toApp(action.pai);
+      if (tile) shares[tile] = (shares[tile] || 0) + (Number(action.prob) || 0);
+    }
+    return shares;
+  }
+  function tileGauge(question, tile) {
+    const shares = discardShares(question), value = shares[tile];
+    if (!value) return "";
+    const top = Object.keys(shares).reduce((a, b) => shares[b] > shares[a] ? b : a);
+    const percent = Math.max(0, Math.min(100, value));
+    const label = tile === top ? `<span class="miai-gauge-label-v392">${Math.round(percent)}%</span>` : "";
+    return `<span class="miai-gauge-wrap-v392" aria-hidden="true"><span class="miai-gauge-v392" style="--miai-gauge:${percent.toFixed(1)}%"></span>${label}</span>`;
+  }
+
+  root.MinkiruMiaiViewV390 = Object.freeze({ MODEL_NAME, has, isMiai, miaiIndex, barIndices, barModels, recommendation, matches, find, callCode, tilesOf, verbOf, markup, discardShares, tileGauge });
 })(typeof globalThis !== "undefined" ? globalThis : this);

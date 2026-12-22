@@ -15,11 +15,14 @@
       if(!target){layer.innerHTML=markup;return;}
       target.className=source.className;
       target.setAttribute('aria-label',source.getAttribute('aria-label'));
-      const before=target.querySelector('.naga-tile-recommendations-v312'),after=source.querySelector('.naga-tile-recommendations-v312');
-      if(before?.outerHTML!==after?.outerHTML){
-        if(before&&after)before.replaceWith(after);
-        else if(before)before.remove();
-        else if(after)target.insertBefore(after,target.querySelector('.selection-marker'));
+      // V392: the Miai gauge is synced the same way as the NAGA bars.
+      for(const selector of ['.miai-gauge-wrap-v392','.naga-tile-recommendations-v312']){
+        const before=target.querySelector(selector),after=source.querySelector(selector);
+        if(before?.outerHTML!==after?.outerHTML){
+          if(before&&after)before.replaceWith(after);
+          else if(before)before.remove();
+          else if(after)target.insertBefore(after,target.querySelector('.naga-tile-recommendations-v312, .selection-marker'));
+        }
       }
     }
   }

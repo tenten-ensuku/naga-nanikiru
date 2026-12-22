@@ -11715,3 +11715,7 @@ html[data-theme] .next-float-v368 {
   .hand-tray-call-v379.is-selected { box-shadow: 0 0 0 3px var(--mk-accent, #c4922f); }
   html[data-theme="dark"] .hand-tray-call-v379:not(.is-pass) { color: #0f1418; }
 }
+/* V392: Miai C discard probability as a yellow-green fill inside the hand tile. */
+.miai-gauge-wrap-v392{position:absolute;inset:0;pointer-events:none;z-index:1}
+.miai-gauge-v392{position:absolute;left:7%;right:7%;bottom:5%;height:calc(var(--miai-gauge,0%) * .88);background:rgba(150,212,70,.55);mix-blend-mode:multiply;border-radius:2px;pointer-events:none;z-index:1}
+.miai-gauge-label-v392{position:absolute;left:50%;top:-1.45em;transform:translateX(-50%);padding:0 .4em;border-radius:6px;background:var(--mk-surface,#fff);color:#555;font-size:.68rem;line-height:1.4;font-weight:600;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.15);pointer-events:none;z-index:3}
