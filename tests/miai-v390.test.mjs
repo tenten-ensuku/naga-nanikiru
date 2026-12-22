@@ -228,3 +228,15 @@ test('V394 "全AI不一致" keeps only discards that differ from every model and
   assert.match(html, /<legend>参考モデル<\/legend>/);
   assert.doesNotMatch(html, /<legend>NAGAタイプ<\/legend>/);
 });
+
+test('V395 the NAGA model card lists discards NAGA rated with a loss, even at 0%', async () => {
+  const candidate = JSON.parse(JSON.stringify(generator.sceneCandidate(report, { reportId: 'fixture', tw: 2, ts: 1, tv: 19 })));
+  const context = {};
+  vm.createContext(context);
+  for (const file of ['../public/naga-generator-v44.js', '../public/naga-loss-v382.js', '../public/miai-view-v390.js']) vm.runInContext(await readFile(new URL(file, import.meta.url), 'utf8'), context);
+  const text = context.MinkiruMiaiViewV390.modelMarkup(candidate, 2, { choice: { tile: 'sou3' }, actual: { tile: candidate.actualDiscard } }).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  assert.match(text, /あなた：不一致 ▲0\.99pt/);
+  assert.match(text, /ji5 打 29\.4% ▲0\.03pt/);
+  assert.match(text, /man3 打 0\.0% ▲0\.66pt/);
+  assert.match(text, /sou3 打 あなた 0\.0% ▲0\.99pt/);
+});

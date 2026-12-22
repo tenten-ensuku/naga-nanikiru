@@ -139,13 +139,18 @@
       const entry = root.MinkiruNagaLossV382?.tileLoss?.(question, tile, modelIndex);
       return entry ? Number(entry.lossPt) : null;
     };
-    const tiles = Object.keys(probs).filter(tile => Number.isFinite(percent(tile))).sort((a, b) => percent(b) - percent(a));
-    const shown = tiles.filter((tile, index) => index < 3 || percent(tile) >= 0.1 || tile === choice?.tile || tile === actual?.tile).slice(0, 10);
+    // V394: discards NAGA rated with a loss are listed even at 0%, by recommendation then loss.
+    const value = tile => Number.isFinite(percent(tile)) ? percent(tile) : 0;
+    const tiles = [...new Set([...Object.keys(probs), ...Object.keys(question.lossEvaluation?.tiles || {})])]
+      .filter(tile => value(tile) >= 0.1 || lossOf(tile) != null || tile === choice?.tile || tile === actual?.tile || tile === model.recommendation)
+      .sort((a, b) => value(b) - value(a) || (lossOf(a) ?? 1e9) - (lossOf(b) ?? 1e9));
+    const shown = tiles.slice(0, 10);
+    for (const tile of [choice?.tile, actual?.tile]) if (tile && tiles.includes(tile) && !shown.includes(tile)) shown.push(tile);
     const rowOf = tile => ({ tile, prob: Number.isFinite(percent(tile)) ? percent(tile) : 0, loss: lossOf(tile) });
     const pickTile = model.recommendation;
     const riichi = model.riichi === true;
     const act = (tile, verb) => `<span class="miai-act-v390"><span class="miai-tiles-v390"><span class="miai-tile-v390">${tileImage(tile)}</span></span><strong>${esc(verb)}</strong></span>`;
-    const lossText = value => value == null || value < 0.05 ? "" : "▲" + value.toFixed(1) + "pt";
+    const lossText = value => value == null || value <= 0 ? "" : "▲" + value.toFixed(2) + "pt";
     const fill = value => Math.max(0, Math.min(100, Number(value) || 0));
     const pick = rowOf(pickTile);
     const sideOf = (cls, head, value, row, verb) => `<div class="miai-side-v390 ${cls}" style="--miai-fill:${fill(row.prob)}%"><span class="miai-side-head-v390"><small>${esc(head)}</small><span>${esc(value)}</span></span>${act(row.tile, verb)}</div>`;
