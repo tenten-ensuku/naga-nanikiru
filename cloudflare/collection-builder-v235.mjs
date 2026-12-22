@@ -9,7 +9,7 @@ import {validateCommentAttachments} from './student-write-api.mjs';
 import {ensureStudyModelSchema} from './study-model-v351.mjs';
 
 export const BOOK_TONES=Object.freeze(['walnut','navy','forest','burgundy','ivory','plum','teal','ochre']);
-export const BUILDER_RPCS=Object.freeze(['create_collection','create_collection_volume','set_collection_book_tone','update_collection_details','create_shared_question','import_shared_question']);
+export const BUILDER_RPCS=Object.freeze(['create_collection','create_collection_volume','set_collection_book_tone','update_collection_details','set_collection_visibility','create_shared_question','import_shared_question']);
 const first=(db,sql,...args)=>db.prepare(sql).bind(...args).first();
 const rows=async(db,sql,...args)=>(await db.prepare(sql).bind(...args).all()).results||[];
 const count=async(db,id)=>Number((await first(db,'SELECT COUNT(*) n FROM questions WHERE collection_id=? AND deleted_at IS NULL',id)).n);
@@ -124,6 +124,19 @@ async function setTone(args,{db,actor}){
   const c=await editable(db,actor,String(args.p_share_slug||''));if(!await canManageCollectionContent(db,actor,c.id))fail('collection_not_manageable',403);
   return first(db,'UPDATE collections SET book_tone=?,updated_at=? WHERE id=? RETURNING share_slug,book_tone',tone(args.p_book_tone),new Date().toISOString(),c.id);
 }
+// V385: the owner (or an administrator) chooses private / request / public. Volumes of one
+// series share the setting, and published_at follows it as in the former Supabase function.
+export const COLLECTION_VISIBILITIES=Object.freeze(['private','request','public']);
+async function setVisibility(args,{db,actor}){
+  const visibility=String(args.p_visibility||'');if(!COLLECTION_VISIBILITIES.includes(visibility))fail('invalid_collection_visibility');
+  const c=await first(db,'SELECT id,series_parent_id FROM collections WHERE id=? AND archived_at IS NULL',String(args.p_collection_id||''));
+  if(!c)fail('collection_not_found',404);
+  const root=c.series_parent_id||c.id;
+  if(!await canManageCollection(db,actor,c.id)||!await canManageCollection(db,actor,root))fail('collection_visibility_not_allowed',403);
+  const now=new Date().toISOString();
+  await db.prepare(`UPDATE collections SET visibility=?,published_at=CASE WHEN ?='private' THEN NULL ELSE COALESCE(published_at,?) END,updated_at=? WHERE archived_at IS NULL AND (id=? OR series_parent_id=?)`).bind(visibility,visibility,now,now,root,root).run();
+  return first(db,'SELECT id,share_slug,visibility,published_at FROM collections WHERE id=?',c.id);
+}
 async function updateDetails(args,{db,actor}){
   const c=await editable(db,actor,String(args.p_share_slug||''));
   if(!await canManageCollectionContent(db,actor,c.id))fail('collection_not_manageable',403);
@@ -208,5 +221,5 @@ async function importQuestion(args,ctx){
 }
 export async function builderRpc(name,args,ctx){
   requireActor(ctx.actor);await allowed(ctx.db);
-  switch(name){case 'create_collection':return create(args,ctx);case 'create_collection_volume':return createVolume(args,ctx);case 'set_collection_book_tone':return setTone(args,ctx);case 'update_collection_details':return updateDetails(args,ctx);case 'create_shared_question':return addQuestion(args,ctx);case 'import_shared_question':return importQuestion(args,ctx);default:fail('rpc_not_allowed',403);}
+  switch(name){case 'create_collection':return create(args,ctx);case 'create_collection_volume':return createVolume(args,ctx);case 'set_collection_book_tone':return setTone(args,ctx);case 'update_collection_details':return updateDetails(args,ctx);case 'set_collection_visibility':return setVisibility(args,ctx);case 'create_shared_question':return addQuestion(args,ctx);case 'import_shared_question':return importQuestion(args,ctx);default:fail('rpc_not_allowed',403);}
 }
