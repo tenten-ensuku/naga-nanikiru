@@ -284,3 +284,8 @@ test('V400 generator preview bars always show the raw recommendation, matching t
   const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
   assert.match(html, /probabilities: window\.MinkiruNagaLossV382\.barProbabilities\(candidate, "raw"\)/);
 });
+
+test('V401 the answer board shows the Miai gauge whenever the question has Miai data', async () => {
+  const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
+  assert.match(html, /gaugeIndex === index && window\.MinkiruMiaiViewV390\.has\(SCENE\) \? window\.MinkiruMiaiViewV390\.tileGauge\(SCENE, tile\)/);
+});
