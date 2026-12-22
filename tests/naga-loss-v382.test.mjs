@@ -47,27 +47,27 @@ test("V382 reports without loss data keep the previous payload shape", () => {
   assert.equal(question.lossEvaluation, undefined);
 });
 
-test("V382 scoring uses NAGA loss bad moves when present and 5% otherwise", async () => {
+test("V387 scoring keeps the classic 5% rule even when loss data exists", async () => {
   const loss = await lossModule();
   const question = candidate();
-  assert.deepEqual([...loss.badFlags(question, "man3")], [false, true, true]);
-  assert.deepEqual([...loss.badFlags(question, "pin9")], [false, false, false]);
-  assert.equal(loss.usesLossRule(question), true);
+  const classic = tile => [...question.models].map((_model, index) => Number(question.probabilities?.[tile]?.[index] ?? 0) <= 5);
+  for (const tile of ["man3", "pin9", "ji5", "ji7"]) assert.deepEqual([...loss.badFlags(question, tile)], classic(tile), tile);
+  assert.equal(loss.usesLossRule(question), false);
   const legacy = { models: [{}, {}], probabilities: { man1: [3, 40] } };
   assert.deepEqual([...loss.badFlags(legacy, "man1")], [true, false]);
   assert.equal(loss.usesLossRule(legacy), false);
 });
 
-test("V382 bars default to loss-corrected and the choice is remembered", async () => {
+test("V387 bars default to the classic recommendation and the choice is remembered", async () => {
   const storage = new Map();
   const loss = await lossModule(storage);
   const question = candidate();
-  assert.equal(loss.mode(), "adj");
-  assert.equal(loss.barProbabilities(question), question.adjustedProbabilities);
-  loss.setMode("raw");
-  assert.equal(storage.get("minkiru:naga-bar-mode-v382"), "raw");
+  assert.equal(loss.mode(), "raw");
   assert.equal(loss.barProbabilities(question), question.probabilities);
-  assert.equal((await lossModule(storage)).mode(), "raw");
+  loss.setMode("adj");
+  assert.equal(storage.get("minkiru:naga-bar-mode-v382"), "adj");
+  assert.equal(loss.barProbabilities(question), question.adjustedProbabilities);
+  assert.equal((await lossModule(storage)).mode(), "adj");
   assert.equal(loss.barProbabilities({ probabilities: { man1: [1] } }, "adj").man1[0], 1);
 });
 
@@ -75,8 +75,8 @@ test("V382 answer panel shows the toggle and predicted loss per model", async ()
   const loss = await lossModule();
   const question = candidate();
   const markup = loss.markup(question, { selected: "man3", actual: "ji7", indices: [0, 1, 2], tileLabel: tile => tile });
-  assert.match(markup, /data-naga-bar-mode-v382="adj" aria-pressed="true">損失補正/);
-  assert.match(markup, /data-naga-bar-mode-v382="raw" aria-pressed="false">補正前（素）/);
+  assert.match(markup, /data-naga-bar-mode-v382="raw" aria-pressed="true">従来<\/button><button type="button" data-naga-bar-mode-v382="adj" aria-pressed="false">損失補正/);
+  assert.match(markup, /参考表示。正誤は従来の推奨率5％以下で判定/);
   assert.match(markup, /0\.57pt<\/b><\/span>/);
   assert.match(markup, /0\.93pt<\/b><span class="naga-loss-bad-v382">損失悪手/);
   assert.equal(loss.markup({ models: [{}], probabilities: {} }, { selected: "man1" }), "");
@@ -94,14 +94,17 @@ test("V382 index wires bars, scoring, panel and toggle through the shared module
   assert.match(cssSection("naga-loss-v382"), /\.naga-loss-toggle-v382 button\[aria-pressed="true"\]/);
 });
 
-test("V383 bulk extraction detects with NAGA's loss basis when the report has it", () => {
+test("V387 bulk extraction uses the classic gap again; the loss level stays available", () => {
   const entry = report.pred[1][19];
   // NAGA viewer 1.3.28 evalFlag levels for this decision: ニシキ 0, others same as top (-1).
   assert.deepEqual([0, 1, 2].map(model => generator.lossDetectionLevel(report, entry, model)), [0, -1, -1]);
   const options = level => ({ reportId: "8ba7535807702d00330c21dbf4a6dc694b924d67975af50f65139b9625bdcc63v2_2", detectionLevel: level, modelNames: ["ニシキ"] });
   const at19 = list => list.some(candidate => candidate.ts === 1 && candidate.tv === 19);
+  // Classic: ニシキ 白 80.14% vs actual 中 19.5% → gap over 50 points, but not under 5%.
   assert.equal(at19(generator.extractBadMoves(report, 2, options("all"))), true);
-  assert.equal(at19(generator.extractBadMoves(report, 2, options("many"))), false);
+  assert.equal(at19(generator.extractBadMoves(report, 2, options("many"))), true);
+  assert.equal(at19(generator.extractBadMoves(report, 2, options("normal"))), true);
+  assert.equal(at19(generator.extractBadMoves(report, 2, options("few"))), false);
   const legacy = structuredClone(report);
   delete legacy.eval_info;
   assert.equal(generator.lossDetectionLevel(legacy, legacy.pred[1][19], 0), null);

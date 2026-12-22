@@ -2,6 +2,8 @@
 // New questions carry adjustedProbabilities (loss-corrected recommendation)
 // and lossEvaluation.tiles[tile][model] = {lossPt, conf, bad}. Older questions
 // and models without loss data keep the raw bars and the 5% bad-move rule.
+// V387: the classic (raw) bar and the 5% rule are the default again; the
+// loss-corrected bar is an opt-in view and the loss panel is information only.
 (function (root) {
   "use strict";
   const STORAGE_KEY = "minkiru:naga-bar-mode-v382";
@@ -14,19 +16,19 @@
 
   function mode() {
     if (memoryMode) return memoryMode;
-    try { memoryMode = root.localStorage?.getItem(STORAGE_KEY) === "raw" ? "raw" : "adj"; } catch { memoryMode = "adj"; }
+    try { memoryMode = root.localStorage?.getItem(STORAGE_KEY) === "adj" ? "adj" : "raw"; } catch { memoryMode = "raw"; }
     return memoryMode;
   }
 
   function setMode(next) {
-    memoryMode = next === "raw" ? "raw" : "adj";
+    memoryMode = next === "adj" ? "adj" : "raw";
     try { root.localStorage?.setItem(STORAGE_KEY, memoryMode); } catch { /* storage unavailable */ }
     return memoryMode;
   }
 
-  // Bars: loss-corrected by default, raw when the student switches.
+  // Bars: classic by default, loss-corrected when the student switches.
   function barProbabilities(question, requested = mode()) {
-    if (requested !== "raw" && hasAdjusted(question)) return question.adjustedProbabilities;
+    if (requested === "adj" && hasAdjusted(question)) return question.adjustedProbabilities;
     return question?.probabilities || {};
   }
 
@@ -36,17 +38,14 @@
     return entry && Number.isFinite(Number(entry.lossPt)) ? entry : null;
   }
 
-  // Per model: loss rule when this model has loss data, otherwise <= 5%.
+  // Per model: the classic rule, a raw recommendation of 5% or less.
   function badFlags(question, tile, modelCount = (question?.models || []).length) {
-    return Array.from({ length: modelCount }, (_unused, index) => {
-      const loss = hasLoss(question) && question.lossEvaluation.models?.[index] ? tileLoss(question, tile, index) : null;
-      if (loss) return Boolean(loss.bad);
-      return Number(question?.probabilities?.[tile]?.[index] ?? 0) <= RAW_BAD_PERCENT;
-    });
+    return Array.from({ length: modelCount }, (_unused, index) => Number(question?.probabilities?.[tile]?.[index] ?? 0) <= RAW_BAD_PERCENT);
   }
 
-  function usesLossRule(question) {
-    return hasLoss(question) && (question.lossEvaluation.models || []).some(Boolean);
+  // V387: scoring no longer switches to NAGA's loss rule.
+  function usesLossRule() {
+    return false;
   }
 
   function lossText(entry) {
@@ -56,7 +55,7 @@
   function markup(question, { selected = null, actual = null, indices = null, tileLabel = String } = {}) {
     if (question?.decisionType === "call" || !hasAdjusted(question)) return "";
     const current = mode();
-    const toggle = `<div class="naga-loss-toggle-v382" role="group" aria-label="推奨度バーの種類">${[["adj", "損失補正"], ["raw", "補正前（素）"]].map(([value, label]) => `<button type="button" data-naga-bar-mode-v382="${value}" aria-pressed="${current === value}">${label}</button>`).join("")}</div>`;
+    const toggle = `<div class="naga-loss-toggle-v382" role="group" aria-label="推奨度バーの種類">${[["raw", "従来"], ["adj", "損失補正"]].map(([value, label]) => `<button type="button" data-naga-bar-mode-v382="${value}" aria-pressed="${current === value}">${label}</button>`).join("")}</div>`;
     const models = question.models || [];
     const order = (Array.isArray(indices) && indices.length ? indices : models.map((_model, index) => index))
       .filter(index => models[index] && tileLoss(question, selected, index));
@@ -67,7 +66,7 @@
       return `<li><span class="naga-loss-model-v382">${esc(models[index].name)}</span><span class="naga-loss-value-v382"><b>${lossText(mine)}</b>${badge}</span>${past ? `<span class="naga-loss-past-v382">当時 ${lossText(past)}${past.bad ? "（損失悪手）" : ""}</span>` : ""}</li>`;
     }).join("");
     const lossBlock = rows
-      ? `<p class="naga-loss-title-v382">予測損失（${esc(tileLabel(selected))}を切った場合）</p><ul class="naga-loss-list-v382">${rows}</ul><p class="naga-loss-note-v382">第一候補と比べた損の見積もり。損失が基準以上かつ悪手確信度95%以上で「損失悪手」です。</p>`
+      ? `<p class="naga-loss-title-v382">予測損失（${esc(tileLabel(selected))}を切った場合）</p><ul class="naga-loss-list-v382">${rows}</ul><p class="naga-loss-note-v382">第一候補と比べた損の見積もり。損失が基準以上かつ悪手確信度95%以上で「損失悪手」です（参考表示。正誤は従来の推奨率5％以下で判定）。</p>`
       : "";
     return `<section class="naga-loss-v382" aria-label="NAGAの損失評価"><div class="naga-loss-head-v382"><span>推奨度バー</span>${toggle}</div>${lossBlock}</section>`;
   }

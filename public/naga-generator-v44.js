@@ -1428,8 +1428,7 @@
     var actualIndex = tileIndex(message && message.real_dahai);
     var recommendedIndex = tileIndex(message && Array.isArray(message.pred_dahai) ? message.pred_dahai[modelIndex] : null);
     if (actualIndex == null || recommendedIndex == null || actualIndex === recommendedIndex) return false;
-    var lossLevel = lossDetectionLevelV383(report, entry, modelIndex);
-    if (lossLevel != null) return lossLevel >= ({ all: 0, many: 1, normal: 2, few: 3 })[level];
+    // V387: extraction uses the classic raw recommendation again; the loss level stays available.
     var row = discardRowsV349(entry)[modelIndex];
     if (!Array.isArray(row) || row[actualIndex] == null || row[recommendedIndex] == null) return false;
     var actual = Number(row[actualIndex]);
