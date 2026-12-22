@@ -87,7 +87,7 @@ test("V382 index wires bars, scoring, panel and toggle through the shared module
   assert.equal((html.match(/MinkiruNagaLossV382\.badFlags\(/g) || []).length, 3);
   assert.doesNotMatch(html, /filter\(value => value <= 5\)/);
   assert.match(html, /probabilities: window\.MinkiruNagaLossV382\.barProbabilities\(SCENE\)/);
-  assert.match(html, /probabilities: window\.MinkiruNagaLossV382\.barProbabilities\(candidate\)/);
+  assert.match(html, /probabilities: window\.MinkiruNagaLossV382\.barProbabilities\(candidate, "raw"\)/);
   assert.match(html, /<div class="answer-models-v350">\$\{modelCards\}<\/div>\$\{miaiPanel\}\$\{lossPanel\}/);
   assert.match(html, /closest\?\.\("\[data-naga-bar-mode-v382\]"\)/);
   assert.ok(cssSectionOrder().includes("naga-loss-v382"));
