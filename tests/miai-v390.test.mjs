@@ -140,8 +140,8 @@ test("V390 screens show Miai as its card and keep NAGA bars", async () => {
 test('V391 extraction offers Miai C beside the NAGA types and turns on MiAi when it is chosen', async () => {
   const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
   assert.match(html, /reported\.length && !reported\.includes\("Miai C"\) \? \[\.\.\.reported, "Miai C"\] : reported/);
-  assert.match(html, /selectedGeneratorModelNamesV46\(\)\[0\] === "Miai C"\) \{\s*const miai = document\.getElementById\("generatorMiaiV389"\);\s*if \(miai\) miai\.checked = true;\s*if \(!generatorReportV44\?\.miai\)/);
-  assert.match(html, /generatorMiaiV389 = Boolean\(document\.getElementById\("generatorMiaiV389"\)\?\.checked\) \|\| selectedGeneratorModelNamesV46\(\)\[0\] === "Miai C";/);
+  assert.match(html, /selectedGeneratorModelNamesV46\(\)\[0\] === "Miai C" && !generatorReportV44\?\.miai\) \{\s*persistGeneratorFormDraftV157\(\);\s*void runMiaiAnalysisV396\(\);/);
+  assert.match(html, /generatorMiaiV389 = generatorMiaiV389 \|\| force \|\| selectedGeneratorModelNamesV46\(\)\[0\] === "Miai C";/);
 });
 
 test('V391 preview with Miai C frames its pick and keeps NAGA bars for reference', async () => {
@@ -224,7 +224,7 @@ test('V394 "全AI不一致" keeps only discards that differ from every model and
   assert.throws(() => generator.extractBadMoves(report, 2, { detectionLevel: 'none' }), /unanimous/);
   const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
   assert.match(html, /unanimous: \{ label: "全AI不一致"/);
-  assert.match(html, /\$\{value === "unanimous" \? '<small>おすすめ<\/small>' : ""\}/);
+  assert.match(html, /\$\{value === "unanimous" \? '<small>おすすめ<\/small>/);
   assert.match(html, /<legend>参考モデル<\/legend>/);
   assert.doesNotMatch(html, /<legend>NAGAタイプ<\/legend>/);
 });
@@ -239,4 +239,16 @@ test('V395 the NAGA model card lists discards NAGA rated with a loss, even at 0%
   assert.match(text, /ji5 打 29\.4% ▲0\.03pt/);
   assert.match(text, /man3 打 0\.0% ▲0\.66pt/);
   assert.match(text, /sou3 打 あなた 0\.0% ▲0\.99pt/);
+});
+
+test('V396 MiAi runs from a button with a progress bar and the form is four numbered steps', async () => {
+  const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
+  assert.doesNotMatch(html, /id="generatorMiaiV389"/);
+  assert.match(html, /id="generatorMiaiButtonV396">MiAiで解析する<\/button>/);
+  assert.match(html, /role="progressbar" aria-label="MiAiの解析の進み具合"/);
+  for (const title of ['対局を選ぶ', '作成する問題', 'MiAiでも解析する', '抽出条件']) assert.match(html, new RegExp(`<h4 class="gen-step-title-v396"><b>\\d</b>${title}`));
+  assert.match(html, /addEventListener\("click", \(\) => void runMiaiAnalysisV396\(\)\)/);
+  assert.match(html, /・残り約\$\{formatSecondsV396\(remaining\)\}/);
+  const miai = await readFile(new URL('../public/miai-v389.js', import.meta.url), 'utf8');
+  assert.match(miai, /remainingMs: remaining \/ \(speed \* count\), rough: busy === 0/);
 });

@@ -9704,7 +9704,7 @@ html[data-theme=light] .comment-body .comment-spoiler { background: #dce8e4 !imp
 #menuPanel[data-view=generator] :is(.generator-detection-v300, .generator-model-filter) legend { color: var(--ink); font-size: 16px; padding: 0 0 8px; }
 .generator-detection-options-v300 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 /* V394: "全AI不一致" (recommended) takes its own full-width row. */
-.generator-detection-options-v300 label:has(input[value="unanimous"]) { grid-column: 1 / -1; flex-direction: row !important; align-items: baseline; gap: 10px !important; }
+.generator-detection-options-v300 label:has(input[value="unanimous"]) { grid-column: 1 / -1; flex-direction: row !important; flex-wrap: wrap; align-items: baseline; justify-content: center; column-gap: 10px !important; }
 #menuPanel[data-view=generator] .generator-detection-options-v300 label { position: relative; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 0; min-height: 68px; padding: 6px 2px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel-2); color: var(--ink); cursor: pointer; }
 #menuPanel[data-view=generator] .generator-detection-options-v300 label span { font-size: 22px; line-height: 1.3; }
 #menuPanel[data-view=generator] .generator-detection-options-v300 label small { font-size: 16px; line-height: 1.4; white-space: nowrap; }
@@ -11721,3 +11721,32 @@ html[data-theme] .next-float-v368 {
 .miai-gauge-wrap-v392{position:absolute;inset:0;pointer-events:none;z-index:1}
 .miai-gauge-v392{position:absolute;left:7%;right:7%;bottom:5%;height:calc(var(--miai-gauge,0%) * .88);background:rgba(150,212,70,.55);mix-blend-mode:multiply;border-radius:2px;pointer-events:none;z-index:1}
 .miai-gauge-label-v392{position:absolute;left:50%;top:-1.45em;transform:translateX(-50%);padding:0 .4em;border-radius:6px;background:var(--mk-surface,#fff);color:#555;font-size:.68rem;line-height:1.4;font-weight:600;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.15);pointer-events:none;z-index:3}
+/* V396: the generator form as four numbered steps; MiAi runs from a button with a progress bar. */
+.visually-hidden{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+#menuPanel[data-view="generator"] .generator-form-v46{gap:12px}
+#menuPanel[data-view="generator"] .gen-step-v396{display:grid;gap:10px;min-width:0;margin:0;padding:14px;border:1px solid var(--mk-line,#d9dedf);border-radius:10px;background:var(--mk-surface,#fff)}
+#menuPanel[data-view="generator"] .gen-step-v396[hidden]{display:none}
+#menuPanel[data-view="generator"] .gen-step-v396>label{display:grid;gap:7px}
+#menuPanel[data-view="generator"] .gen-step-title-v396{display:flex;align-items:center;gap:8px;margin:0;color:var(--workspace-text,inherit);font-size:15px;font-weight:800}
+#menuPanel[data-view="generator"] .gen-step-title-v396 b{display:inline-grid;place-items:center;flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:var(--workspace-gold,#1f6f6b);color:#fff;font-size:12px}
+#menuPanel[data-view="generator"] .gen-step-title-v396 small{color:var(--workspace-muted,#6b7577);font-size:12px;font-weight:600}
+#menuPanel[data-view="generator"] .gen-hint-v396{margin:0;color:var(--workspace-muted,#6b7577);font-size:13px;line-height:1.6}
+#menuPanel[data-view="generator"] .gen-miai-row-v396{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+#menuPanel[data-view="generator"] .gen-miai-row-v396 .generator-button{min-width:180px}
+#menuPanel[data-view="generator"] .gen-miai-state-v396{color:var(--workspace-muted,#6b7577);font-size:13px}
+#menuPanel[data-view="generator"] .gen-miai-state-v396.is-done{color:#1d7a4a;font-weight:700}
+#menuPanel[data-view="generator"] .gen-miai-state-v396.is-running{color:var(--workspace-gold,#1f6f6b);font-weight:700}
+#menuPanel[data-view="generator"] .gen-miai-state-v396.is-error{color:#b3261e;font-weight:700}
+#menuPanel[data-view="generator"] .gen-miai-progress-v396[hidden]{display:none}
+#menuPanel[data-view="generator"] .gen-miai-bar-v396{height:12px;overflow:hidden;border-radius:999px;background:#e3e8e8}
+#menuPanel[data-view="generator"] .gen-miai-bar-v396 span{display:block;width:2%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#9ed36a,#3d9b6a);transition:width .5s ease}
+#menuPanel[data-view="generator"] .gen-miai-progress-v396 p{margin:6px 0 0;font-size:13px;font-weight:600}
+#menuPanel[data-view="generator"] .gen-credit-v396{color:var(--workspace-muted,#6b7577);font-size:12px}
+#menuPanel[data-view="generator"] .generator-custom-settings.gen-step-v396{padding:14px;border:1px solid var(--mk-line,#d9dedf);background:var(--mk-surface,#fff)}
+#menuPanel[data-view="generator"] .generator-detection-options-v300 label em{flex-basis:100%;color:var(--workspace-muted,#6b7577);font-size:12px;font-style:normal;font-weight:600;text-align:center}
+#menuPanel[data-view="generator"] .gen-detection-sub-v396{grid-column:1/-1;margin:6px 0 0;color:var(--workspace-muted,#6b7577);font-size:12px;font-weight:700}
+#menuPanel[data-view="generator"] .generator-model-filter .gen-hint-v396{margin:0 0 6px;font-size:12px}
+#menuPanel[data-view="generator"] .generator-custom-settings.gen-step-v396{background:var(--mk-surface,#fff)!important}
+#menuPanel[data-view="generator"] .generator-custom-settings.gen-step-v396>*{margin:0!important}
+#menuPanel[data-view="generator"] .generator-custom-settings.gen-step-v396 legend{padding:0 0 8px;color:var(--workspace-text,inherit);font-size:14px;font-weight:800}
+#menuPanel[data-view="generator"] .generator-custom-settings.gen-step-v396 .generator-model-empty,#menuPanel[data-view="generator"] .generator-custom-settings.gen-step-v396 .generator-settings-note{color:var(--workspace-muted,#6b7577);font-size:12px!important;line-height:1.6}

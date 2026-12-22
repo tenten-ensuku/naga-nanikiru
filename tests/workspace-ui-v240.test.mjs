@@ -40,8 +40,8 @@ function generator(unavailable, mode = 'scene') {
   vm.runInContext(source('generatorDetectionMarkupV300')+'\n'+source('renderGeneratorViewV44'),context); return context.renderGeneratorViewV44();
 }
 test('V240 adds only a local presentation layer and preserves approved assets',()=>{
-  assert.match(html,/const APP_VERSION = 395;/);
-  assert.match(html,/app\.css\?v=395/); assert.match(html,/workspace-ui-v240\.js\?v=395/);
+  assert.match(html,/const APP_VERSION = 396;/);
+  assert.match(html,/app\.css\?v=396/); assert.match(html,/workspace-ui-v240\.js\?v=396/);
   assert.doesNotMatch(js,/fetch\(|XMLHttpRequest|localStorage|sessionStorage|innerHTML|NagaSupabase/);
   assert.doesNotMatch(css,/@import|@font-face|https?:|\.scene-frame|\.hand-mask|\.riichi|learning-header-progress-track/);
   assert.match(css,/var\(--menu-serif-v238\)/); assert.match(css,/var\(--menu-sans-v238\)/);
@@ -72,7 +72,7 @@ test('manual scene or match intent is restored after reload, including older dra
   const radios=[{value:'scene',checked:true},{value:'match',checked:false}];
   const doc={getElementById:()=>null,querySelectorAll:s=>s==='input[name="generatorMode"]'?radios:[]};
   let syncs=0;
-  const context=vm.createContext({document:doc,generatorFormDraftV157:null,generatorReportV44:null,generatorReportedModelNamesV46:()=>[],syncGeneratorModeV46:()=>{syncs++}});
+  const context=vm.createContext({document:doc,generatorFormDraftV157:null,generatorReportV44:null,generatorReportedModelNamesV46:()=>[],syncGeneratorModeV46:()=>{syncs++},syncMiaiStateV396:()=>{}});
   vm.runInContext(source('preferredGeneratorModelV300')+'\n'+source('restoreGeneratorFormDraftV157'),context);
   context.restoreGeneratorFormDraftV157({mode:'match'});assert.deepEqual(radios.map(r=>r.checked),[false,true]);
   context.restoreGeneratorFormDraftV157({url:'older draft'});assert.deepEqual(radios.map(r=>r.checked),[false,true]);

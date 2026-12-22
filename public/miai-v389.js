@@ -216,7 +216,7 @@
     return Math.max(1, Math.min(6, cores - 2, memory <= 4 ? 2 : 6));
   }
 
-  // Browser only. onProgress({stage:"download"|"analyze", done, total}).
+  // Browser only. onProgress({stage:"download"|"analyze", done, total, fraction?, remainingMs?}).
   async function analyze(report, seat, { kyoku = null, onProgress = null } = {}) {
     if (!Number.isInteger(seat) || seat < 0 || seat > 3) throw new Error("MiAi解析の対象プレイヤーを選んでください。");
     const sdk = await import(`${ASSET_BASE}index.js`);
@@ -241,16 +241,48 @@
       }
       const results = Array(events.length).fill(null);
       let next = 0, done = 0;
-      onProgress?.({ stage: "analyze", done, total: chunks.length });
-      await Promise.all(clients.map(async client => {
-        while (next < chunks.length) {
-          const chunk = chunks[next++];
-          const output = await client.analyzeLog([{ type: "start_game" }, ...chunk.map(index => events[index])], { withOutcome: true });
-          chunk.forEach((index, offset) => { results[index] = output[offset + 1]; });
-          done += 1;
-          onProgress?.({ stage: "analyze", done, total: chunks.length });
-        }
-      }));
+      // V396: progress by work (events) with a time estimate. Speed is events per
+      // millisecond per worker, measured on finished kyoku; kyoku still running
+      // count as partly done, so the first short kyoku does not skew the estimate.
+      const sizes = chunks.map(chunk => chunk.length);
+      const totalWork = sizes.reduce((sum, size) => sum + size, 0) || 1;
+      const running = new Map();
+      let doneWork = 0, busy = 0;
+      const now = () => (root.performance || Date).now();
+      const estimate = () => {
+        // Until a kyoku finishes, a measured PC speed (about 0.004 events/ms per worker) gives a rough figure.
+        const speed = busy > 0 ? doneWork / busy : 0.003;
+        let inflight = 0, remaining = 0;
+        running.forEach(job => {
+          const part = speed ? Math.min(job.size * 0.95, (now() - job.start) * speed) : 0;
+          inflight += part;
+          remaining += job.size - part;
+        });
+        for (let i = next; i < chunks.length; i += 1) remaining += sizes[i];
+        return { fraction: Math.min(1, (doneWork + inflight) / totalWork), remainingMs: remaining / (speed * count), rough: busy === 0 };
+      };
+      const emit = () => onProgress?.({ stage: "analyze", done, total: chunks.length, ...estimate() });
+      emit();
+      const timer = root.setInterval ? root.setInterval(emit, 1000) : null;
+      try {
+        await Promise.all(clients.map(async client => {
+          while (next < chunks.length) {
+            const position = next++;
+            const chunk = chunks[position];
+            running.set(client, { size: sizes[position], start: now() });
+            const output = await client.analyzeLog([{ type: "start_game" }, ...chunk.map(index => events[index])], { withOutcome: true });
+            chunk.forEach((index, offset) => { results[index] = output[offset + 1]; });
+            const job = running.get(client);
+            running.delete(client);
+            busy += now() - job.start;
+            doneWork += job.size;
+            done += 1;
+            emit();
+          }
+        }));
+      } finally {
+        if (timer) root.clearInterval(timer);
+      }
       const augmented = augmentReport(report, seat, results, sources);
       augmented.miai.kyoku = Number.isInteger(kyoku) ? kyoku : null;
       return augmented;

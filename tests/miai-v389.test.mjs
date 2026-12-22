@@ -62,12 +62,12 @@ test("V389 Miai C becomes one more model for bars, scoring and extraction", asyn
 
 test("V389 the creator chooses MiAi, the model is login-only, and credits are shown", async () => {
   assert.match(html, /<script src="miai-v389\.js\?v=\d+"><\/script>/);
-  assert.match(html, /id="generatorMiaiV389"/);
+  assert.match(html, /id="generatorMiaiButtonV396"/);
   assert.match(html, /Miai Mahjong<\/a> by nanomena/);
   assert.match(html, /href="\/miai\/2613\/NOTICE\.html"/);
   assert.match(html, /withMiaiV389\(report, spec, preferredSeat, spec\.ts\)/);
   assert.match(html, /withMiaiV389\(report, spec, seat, null\)/);
-  assert.match(html, /miai: Boolean\(document\.getElementById\("generatorMiaiV389"\)\?\.checked\)/);
+  assert.match(html, /miai: generatorMiaiV389,/);
   assert.match(html, /"Miai C": "model-miai"/);
   assert.match(html, /if \(!window\.MinkiruStudyModelV351\.names\.includes\(event\.detail\.model\)\) return;/);
   assert.match(worker, /url\.pathname===MIAI_MODEL_PATH/);
