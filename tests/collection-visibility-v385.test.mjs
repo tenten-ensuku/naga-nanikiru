@@ -57,3 +57,10 @@ test('V385 the book settings form calls the server function that now exists', as
   const worker=await readFile(new URL('../cloudflare/worker.mjs',import.meta.url),'utf8');
   assert.match(worker,/builderNames=new Set\(BUILDER_RPCS\)/);
 });
+
+test('V386 the shelf book dialog includes the visibility form for the owner', async ()=>{
+  const html=await readFile(new URL('../public/index.html',import.meta.url),'utf8');
+  assert.match(html,/if \(shelfOnly\) return details \+ appearance \+ studyDefault \+ shelfVisibility \+ managerPicker \+ deletion;/);
+  assert.match(html,/const visibilityForm = canAdminister && collection \? `<form class="settings-form" id="collectionVisibilityForm">/);
+  assert.equal((html.match(/id="collectionVisibilityForm"/g)||[]).length,1,'the form markup is defined once and reused');
+});
