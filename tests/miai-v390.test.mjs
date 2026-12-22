@@ -252,3 +252,10 @@ test('V396 MiAi runs from a button with a progress bar and the form is four numb
   const miai = await readFile(new URL('../public/miai-v389.js', import.meta.url), 'utf8');
   assert.match(miai, /remainingMs: remaining \/ \(speed \* count\), rough: busy === 0/);
 });
+
+test('V397 reference models are shown when the URL is entered, before extraction', async () => {
+  const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
+  const lookup = html.slice(html.indexOf('async function lookupGeneratorPlayersV388()'), html.indexOf('async function analyzeGeneratorUrlV44('));
+  assert.match(lookup, /setGeneratorPlayersV46\(report, preferred\);[\s\S]*renderGeneratorModelFiltersV46\(report, chosenModels\.length \? chosenModels : null\);/);
+  assert.match(html, /NAGA URLを入れると、その対局で使えるモデルが表示されます。/);
+});
