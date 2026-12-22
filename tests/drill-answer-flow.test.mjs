@@ -35,7 +35,7 @@ test("requires explicit confirmation before revealing or recording an answer", a
 
 test("records answer timing and exposes the synchronized drill version", async () => {
   const html = await source();
-  assert.match(html, /const APP_VERSION = 401;/);
+  assert.match(html, /const APP_VERSION = 402;/);
   assert.match(html, /NagaBoardV248\.judgmentMarkup\(SCENE, \{models: \(SCENE\.models \|\| \[\]\)\.map\(\(model, index\) => \(\{\.\.\.model, index\}\)\), selectedModel: state\.judgeModel\}\)/);
   assert.match(html, /const topModelIndices = priorityIndicesV16\(\);/);
   assert.match(html, /id="answerPollPanel"/);

@@ -162,7 +162,8 @@ test('V392 Miai C discard probability fills the hand tile and labels the top cho
   const view = context.MinkiruMiaiViewV390;
   const question = { miai: { actions: [{ type: 'dahai', pai: '9m', prob: 70 }, { type: 'reach_dahai', pai: '9m', prob: 19 }, { type: 'dahai', pai: '9p', prob: 11 }, { type: 'none', prob: 0 }] } };
   assert.equal(JSON.stringify(view.discardShares(question)), JSON.stringify({ man9: 89, pin9: 11 }));
-  assert.match(view.tileGauge(question, 'man9'), /--miai-gauge:89\.0%.*miai-gauge-label-v392">89%</);
+  assert.match(view.tileGauge(question, 'man9'), /--miai-gauge:89\.0%/);
+  assert.doesNotMatch(view.tileGauge(question, 'man9'), /miai-gauge-label-v392/);
   assert.doesNotMatch(view.tileGauge(question, 'pin9'), /miai-gauge-label-v392/);
   assert.equal(view.tileGauge(question, 'sou1'), '');
   const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');

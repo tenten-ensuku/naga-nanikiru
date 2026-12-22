@@ -121,10 +121,9 @@
   function tileGauge(question, tile) {
     const shares = discardShares(question), value = shares[tile];
     if (!value) return "";
-    const top = Object.keys(shares).reduce((a, b) => shares[b] > shares[a] ? b : a);
+    // V402: no % label on the tile; the Miai card below lists the numbers.
     const percent = Math.max(0, Math.min(100, value));
-    const label = tile === top ? `<span class="miai-gauge-label-v392">${Math.round(percent)}%</span>` : "";
-    return `<span class="miai-gauge-wrap-v392" aria-hidden="true"><span class="miai-gauge-v392" style="--miai-gauge:${percent.toFixed(1)}%"></span>${label}</span>`;
+    return `<span class="miai-gauge-wrap-v392" aria-hidden="true"><span class="miai-gauge-v392" style="--miai-gauge:${percent.toFixed(1)}%"></span></span>`;
   }
 
   // V394: the same card for a NAGA model, so the detail always explains the
