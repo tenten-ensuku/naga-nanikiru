@@ -129,7 +129,6 @@ test("V390 screens show Miai as its card and keep NAGA bars", async () => {
   assert.match(html, /<script src="miai-view-v390\.js\?v=\d+"><\/script>/);
   assert.match(html, /return window\.MinkiruMiaiViewV390\.barIndices\(SCENE, priorityIndicesV16\(\)\);/);
   assert.match(html, /models: window\.MinkiruMiaiViewV390\.barModels\(SCENE\), probabilities/);
-  assert.equal(html.match(/judgmentMarkup\(SCENE, \{models: window\.MinkiruMiaiViewV390\.barModels\(SCENE\)/g).length, 2);
   assert.match(html, /<div class="answer-models-v350">\$\{modelCards\}<\/div>\$\{miaiPanel\}\$\{lossPanel\}/);
   assert.match(html, /\$\{playerCallCard\}\$\{historicalCallCard\}\$\{miaiCallPanel\}/);
   assert.match(html, /return `\$\{target\}\$\{graph\}\$\{miai\}`;/);
@@ -258,4 +257,19 @@ test('V397 reference models are shown when the URL is entered, before extraction
   const lookup = html.slice(html.indexOf('async function lookupGeneratorPlayersV388()'), html.indexOf('async function analyzeGeneratorUrlV44('));
   assert.match(lookup, /setGeneratorPlayersV46\(report, preferred\);[\s\S]*renderGeneratorModelFiltersV46\(report, chosenModels\.length \? chosenModels : null\);/);
   assert.match(html, /NAGA URLを入れると、その対局で使えるモデルが表示されます。/);
+});
+
+test('V398 call and riichi graphs draw Miai C beside the NAGA models in yellow-green', async () => {
+  const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
+  assert.equal((html.match(/judgmentMarkup\(SCENE, \{models: \(SCENE\.models \|\| \[\]\)\.map\(\(model, index\) => \(\{\.\.\.model, index\}\)\)/g) || []).length, 2);
+  assert.match(html, /analyzed\.has\(model\.name\) \|\| \(window\.MinkiruMiaiViewV390\.isMiai\(model\) && window\.MinkiruMiaiViewV390\.has\(candidate\)\)/);
+  const context = { window: {} }; context.globalThis = context; vm.createContext(context);
+  vm.runInContext(await readFile(new URL('../public/naga-board-v248.js', import.meta.url), 'utf8'), context);
+  const board = context.NagaBoardV248 || context.window.NagaBoardV248;
+  const question = { decisionType: 'call', callTile: '5m', models: [{ name: 'ニシキ' }, { name: 'Miai C' }], callOptions: [{ code: 0, values: [90, 30] }, { code: 4, values: [10, 70] }], callRecommendedActions: ['pass', 'call'], callRecommendedCodes: [0, 4], callPredictionAvailable: [true, true] };
+  const graph = board.judgmentMarkup(question, { models: question.models.map((model, index) => ({ ...model, index })), selectedModel: 0 });
+  assert.match(graph, /data-judgment-model="1"[^>]*fill="#a9d47c"/);
+  assert.match(graph, /<i style="background:#a9d47c"><\/i>Miai C/);
+  const miaiGraph = board.judgmentMarkup(question, { models: question.models.map((model, index) => ({ ...model, index })), selectedModel: 1 });
+  assert.match(miaiGraph, /<span>Miai C<\/span>/);
 });
