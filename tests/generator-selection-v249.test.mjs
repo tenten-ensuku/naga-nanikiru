@@ -57,7 +57,7 @@ test('each valid preview has an in-app recommendation toggle and invalid boards 
   const h=harness();
   h.context.generatorCandidatesV44[1].invalid=true;
   const markup=h.run('renderGeneratorCandidatesV44()');
-  assert.match(markup,/data-generator-recommendations-v310="0" aria-expanded="false" aria-controls="generatorRecommendationPanelV310-0">NAGA推奨を見る/);
+  assert.match(markup,/data-generator-recommendations-v310="0" aria-expanded="false" aria-controls="generatorRecommendationPanelV310-0">推奨を見る/);
   assert.match(markup,/data-generator-recommendations-v310="1"[^>]*disabled/);
   assert.doesNotMatch(markup,/data-generator-capture|盤面を再描画|NAGAで局面を見る|target="_blank"/);
   assert.match(markup, /data-generator-add="1"[^>]*disabled/);
@@ -67,7 +67,7 @@ test('recommendation toggle state survives rendering and does not depend on a so
   const h=harness();
   h.context.generatorRecommendationOpenV310.add('a');
   const markup=h.run('renderGeneratorCandidatesV44()');
-  assert.match(markup,/data-generator-recommendations-v310="0" aria-expanded="true"[^>]*>NAGA推奨を閉じる/);
+  assert.match(markup,/data-generator-recommendations-v310="0" aria-expanded="true"[^>]*>推奨を閉じる/);
   assert.match(markup,/data-generator-recommendations-v310="1" aria-expanded="false"/);
 });
 

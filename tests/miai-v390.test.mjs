@@ -185,3 +185,46 @@ test("V393 a call offer on a discard that ended the kyoku (ron) is not extracted
   assert.equal(ended.discardEndedKyoku, true);
   assert.ok(!generator.extractBadMoves(copy, 2, { reportId: "fixture" }).some(c => c.decisionType === "call" && c.tv === other));
 });
+
+test('V394 the detail card explains the grading-basis model, NAGA or Miai', async () => {
+  const context = {};
+  vm.createContext(context);
+  vm.runInContext(await readFile(new URL('../public/naga-generator-v44.js', import.meta.url), 'utf8'), context);
+  vm.runInContext(await readFile(new URL('../public/miai-view-v390.js', import.meta.url), 'utf8'), context);
+  const view = context.MinkiruMiaiViewV390;
+  const question = {
+    decisionType: 'discard',
+    models: [{ name: 'ニシキ', recommendation: 'man9' }, { name: 'Miai C', recommendation: 'man9' }],
+    probabilities: { man9: [62, 96.9], pin9: [28.8, 3.1], man2: [0, 0] },
+    miai: { ev: 8.6, actions: [{ type: 'dahai', pai: '9m', prob: 96.9, loss: 0 }, { type: 'dahai', pai: '9p', prob: 3.1, loss: 0.1 }] }
+  };
+  const naga = view.basisMarkup(question, 0, { choice: { tile: 'man2' }, actual: { tile: 'pin9' } });
+  assert.match(naga, /model-view-v394/);
+  assert.match(naga, /ニシキ.*第一推奨/);
+  assert.match(naga, /あなた：不一致.*推奨度 0\.0%/);
+  assert.match(naga, /62\.0%/);
+  assert.match(naga, /<em>当時<\/em>/);
+  const miai = view.basisMarkup(question, 1, { choice: { tile: 'man2' }, actual: { tile: 'pin9' } });
+  assert.doesNotMatch(miai, /model-view-v394/);
+  assert.match(miai, /E\[V\] = 8\.6pt/);
+  assert.match(miai, /確率0\.1%未満/);
+  assert.equal(view.modelMarkup({ ...question, decisionType: 'call' }, 0), '');
+  const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
+  assert.match(html, /\? "推奨を閉じる" : "推奨を見る"/);
+  assert.match(html, /gauges: window\.MinkiruMiaiViewV390\.has\(candidate\)/);
+  assert.match(html, /MinkiruMiaiViewV390\.basisMarkup\(SCENE, state\.judgeModel/);
+});
+
+test('V394 "全AI不一致" keeps only discards that differ from every model and is the recommended default', async () => {
+  const plain = tile => ({ aka1: 'man5', aka2: 'pin5', aka3: 'sou5' })[tile] || tile;
+  const all = generator.extractBadMoves(report, 2, { reportId: 'fixture', detectionLevel: 'all', modelNames: ['ニシキ'] }).filter(c => c.decisionType === 'discard');
+  const unanimous = generator.extractBadMoves(report, 2, { reportId: 'fixture', detectionLevel: 'unanimous', modelNames: ['ニシキ'] }).filter(c => c.decisionType === 'discard' && !c.decisionMismatchModels.length);
+  assert.ok(unanimous.every(c => c.models.every(m => plain(m.recommendation) !== plain(c.actualDiscard))));
+  assert.equal(unanimous.length, all.filter(c => c.models.every(m => plain(m.recommendation) !== plain(c.actualDiscard))).length);
+  assert.throws(() => generator.extractBadMoves(report, 2, { detectionLevel: 'none' }), /unanimous/);
+  const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
+  assert.match(html, /unanimous: \{ label: "全AI不一致"/);
+  assert.match(html, /\$\{value === "unanimous" \? '<small>おすすめ<\/small>' : ""\}/);
+  assert.match(html, /<legend>参考モデル<\/legend>/);
+  assert.doesNotMatch(html, /<legend>NAGAタイプ<\/legend>/);
+});

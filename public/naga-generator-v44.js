@@ -1345,8 +1345,8 @@
     var settings = options || {};
     // Explicit numeric thresholds remain supported for older Node/Bot callers.
     var detectionLevel = settings.detectionLevel == null ? null : String(settings.detectionLevel);
-    if (detectionLevel != null && ["all", "many", "normal", "few"].indexOf(detectionLevel) < 0) {
-      throw new TypeError("detectionLevel must be all, many, normal, or few");
+    if (detectionLevel != null && ["all", "many", "normal", "few", "unanimous"].indexOf(detectionLevel) < 0) {
+      throw new TypeError("detectionLevel must be all, many, normal, few, or unanimous");
     }
     var reportId = settings.reportId == null ? null : requireReportId(settings.reportId);
     var threshold = settings.thresholdPercent == null ? 5 : Number(settings.thresholdPercent);
@@ -1435,6 +1435,17 @@
 
   function matchesNagaDetection(report, candidate, modelIndex, level) {
     if (candidate.decisionType !== "discard" || candidate.reached) return false;
+    // V394: "unanimous" keeps a discard only when it differs from the first
+    // choice of every model that has a recommendation (NAGA models and Miai C).
+    if (level === "unanimous") {
+      var message0 = getMessage(report.pred[candidate.ts][candidate.tv]);
+      var predicted = message0 && Array.isArray(message0.pred_dahai) ? message0.pred_dahai : [];
+      var rated = candidate.models.map(function (_model, index) { return index; }).filter(function (index) {
+        var decision = candidate.models[index].decisionAction;
+        return tileIndex(predicted[index]) != null && (!decision || decision === "dahai" || decision === "reach");
+      });
+      return rated.length > 0 && rated.every(function (index) { return matchesNagaDetection(report, candidate, index, "all"); });
+    }
     var decision = candidate.models[modelIndex] && candidate.models[modelIndex].decisionAction;
     if (decision && decision !== "dahai" && decision !== "reach") return false;
     var entry = report.pred[candidate.ts][candidate.tv];

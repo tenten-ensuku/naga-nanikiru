@@ -87,7 +87,7 @@
   }
   function side(className, head, value, action, question, tileImage) {
     const fill = action ? Math.max(0, Math.min(100, Number(action.prob) || 0)) : 0;
-    return `<div class="miai-side-v390 ${className}" style="--miai-fill:${fill}%"><span class="miai-side-head-v390"><small>${esc(head)}</small><span>${esc(value)}</span></span>${action ? actionMarkup(action, question, tileImage) : '<span class="miai-act-v390">候補外</span>'}</div>`;
+    return `<div class="miai-side-v390 ${className}" style="--miai-fill:${fill}%"><span class="miai-side-head-v390"><small>${esc(head)}</small><span>${esc(value)}</span></span>${action ? actionMarkup(action, question, tileImage) : '<span class="miai-act-v390">確率0.1%未満</span>'}</div>`;
   }
 
   // choice: the student's answer; actual: what the player did then.
@@ -127,5 +127,48 @@
     return `<span class="miai-gauge-wrap-v392" aria-hidden="true"><span class="miai-gauge-v392" style="--miai-gauge:${percent.toFixed(1)}%"></span>${label}</span>`;
   }
 
-  root.MinkiruMiaiViewV390 = Object.freeze({ MODEL_NAME, has, isMiai, miaiIndex, barIndices, barModels, recommendation, matches, find, callCode, tilesOf, verbOf, markup, discardShares, tileGauge });
+  // V394: the same card for a NAGA model, so the detail always explains the
+  // model used as the grading basis: its pick, the compared discard and its
+  // ranked discards with recommendation % and NAGA's loss estimate when saved.
+  function modelMarkup(question, modelIndex, { choice = null, actual = null, tileImage = tile => esc(tile), actualLabel = "当時" } = {}) {
+    const model = question?.models?.[modelIndex];
+    if (!model || question.decisionType === "call" || isMiai(model) || !model.recommendation) return "";
+    const probs = question.probabilities || {};
+    const percent = tile => Number(probs[tile]?.[modelIndex]);
+    const lossOf = tile => {
+      const entry = root.MinkiruNagaLossV382?.tileLoss?.(question, tile, modelIndex);
+      return entry ? Number(entry.lossPt) : null;
+    };
+    const tiles = Object.keys(probs).filter(tile => Number.isFinite(percent(tile))).sort((a, b) => percent(b) - percent(a));
+    const shown = tiles.filter((tile, index) => index < 3 || percent(tile) >= 0.1 || tile === choice?.tile || tile === actual?.tile).slice(0, 10);
+    const rowOf = tile => ({ tile, prob: Number.isFinite(percent(tile)) ? percent(tile) : 0, loss: lossOf(tile) });
+    const pickTile = model.recommendation;
+    const riichi = model.riichi === true;
+    const act = (tile, verb) => `<span class="miai-act-v390"><span class="miai-tiles-v390"><span class="miai-tile-v390">${tileImage(tile)}</span></span><strong>${esc(verb)}</strong></span>`;
+    const lossText = value => value == null || value < 0.05 ? "" : "▲" + value.toFixed(1) + "pt";
+    const fill = value => Math.max(0, Math.min(100, Number(value) || 0));
+    const pick = rowOf(pickTile);
+    const sideOf = (cls, head, value, row, verb) => `<div class="miai-side-v390 ${cls}" style="--miai-fill:${fill(row.prob)}%"><span class="miai-side-head-v390"><small>${esc(head)}</small><span>${esc(value)}</span></span>${act(row.tile, verb)}</div>`;
+    let compare = "";
+    if (choice?.tile) {
+      const same = choice.tile === pickTile && (choice.riichi === undefined || Boolean(choice.riichi) === riichi);
+      const mine = rowOf(choice.tile);
+      const value = same ? "" : lossText(mine.loss) || `推奨度 ${mine.prob.toFixed(1)}%`;
+      compare = `<span class="miai-sep-v390" aria-hidden="true">${same ? "=" : "≠"}</span>${sideOf(same ? "is-match" : "is-differ", same ? "あなた：一致" : "あなた：不一致", value, mine, choice.riichi ? "リーチ 打" : "打")}`;
+    }
+    const rows = shown.map(tile => {
+      const row = rowOf(tile);
+      const tags = [tile === choice?.tile ? "あなた" : "", tile === actual?.tile ? actualLabel : ""].filter(Boolean).map(tag => `<em>${tag}</em>`).join("");
+      return `<li class="${tile === pickTile ? "is-top" : ""}" style="--miai-fill:${fill(row.prob)}%">${act(tile, "打")}<span class="miai-tags-v390">${tags}</span><span class="miai-prob-v390">${row.prob.toFixed(1)}%</span><span class="miai-loss-v390">${esc(lossText(row.loss))}</span></li>`;
+    }).join("");
+    const hasLossData = shown.some(tile => lossOf(tile) != null);
+    const note = `数字は${esc(model.name)}の推奨度${hasLossData ? "、▲はNAGAが見積もった第一候補との損失（pt）" : ""}。${riichi ? "このモデルはリーチを推奨しています。" : ""}`;
+    return `<section class="miai-view-v390 model-view-v394" aria-label="${esc(model.name)}の推奨"><div class="miai-card-v390">${sideOf("is-pick", model.name, "第一推奨", pick, riichi ? "リーチ 打" : "打")}${compare}</div><ol class="miai-list-v390">${rows}</ol><p class="miai-note-v390">${note}</p></section>`;
+  }
+  // The detail card for the grading-basis model: Miai's own card, or the NAGA model card.
+  function basisMarkup(question, modelIndex, options = {}) {
+    return isMiai(question?.models?.[modelIndex]) ? markup(question, options) : modelMarkup(question, modelIndex, options);
+  }
+
+  root.MinkiruMiaiViewV390 = Object.freeze({ modelMarkup, basisMarkup, MODEL_NAME, has, isMiai, miaiIndex, barIndices, barModels, recommendation, matches, find, callCode, tilesOf, verbOf, markup, discardShares, tileGauge });
 })(typeof globalThis !== "undefined" ? globalThis : this);
