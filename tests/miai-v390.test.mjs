@@ -273,3 +273,9 @@ test('V398 call and riichi graphs draw Miai C beside the NAGA models in yellow-g
   const miaiGraph = board.judgmentMarkup(question, { models: question.models.map((model, index) => ({ ...model, index })), selectedModel: 1 });
   assert.match(miaiGraph, /<span>Miai C<\/span>/);
 });
+
+test('V399 dora in other players\' melds shine too, while river tiles stay plain', async () => {
+  const source = await readFile(new URL('../public/naga-board-v248.js', import.meta.url), 'utf8');
+  assert.match(source, /out\+=scene\.players\.map\(p=>playerMarkup\(p,doraFace\)\)\.join\(''\);/);
+  assert.match(source, /\$\{v\.riichi\?sideways\(v\.tile,x,y\):face\(v\.tile,x,y\)\}/);
+});
