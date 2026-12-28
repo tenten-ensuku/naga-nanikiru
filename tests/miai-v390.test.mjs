@@ -302,7 +302,8 @@ test('V404 loss steps narrow 全AI不一致 by every AI\'s own bad-move line', a
   const discard = { decisionType: 'discard', actualDiscard: 'man1', actualDiscardNaga: '1m', models: [{ name: 'ニシキ' }, { name: 'Miai C' }],
     lossEvaluation: { models: [{ lossPtThreshold: 0.6 }, null], tiles: { man1: [{ lossPt: 0.7 }, null] } },
     miai: { index: 1, model: 'Miai C', actions: [{ type: 'dahai', pai: '1m', loss: 0.3 }, { type: 'reach_dahai', pai: '1m', loss: 0.25 }] } };
-  assert.deepEqual(JSON.parse(JSON.stringify(generator.lossLineLosses(discard))), [{ name: 'ニシキ', line: 0.6, loss: 0.7 }, { name: 'Miai C', line: 0.2, loss: 0.25 }]);
+  assert.deepEqual(JSON.parse(JSON.stringify(generator.lossLineLosses(discard))), [{ name: 'ニシキ', line: 0.6, loss: 0.7 }, { name: 'Miai C', line: 0.2, loss: 0.3 }]);
+  assert.equal(generator.lossLineLosses({ ...discard, actualReach: true }).at(-1).loss, 0.25);
   assert.throws(() => generator.extractBadMoves(fixture, 2, { reportId: 'fixture', detectionLevel: 'line3' }), /line05, line1, line2, or line4/);
   if (report) {
     const count = level => generator.extractBadMoves(report, 2, { reportId: 'fixture', detectionLevel: level }).filter(c => c.decisionType === 'discard').length;
@@ -400,4 +401,27 @@ test('V409 the answer screen shows 削除 (not 整理) only to managers and dele
   assert.match(html, /id="currentManageButton"[^>]*hidden>削除<\/button>/);
   assert.match(html, /document\.getElementById\("currentManageButton"\)\.hidden = !canDeleteQuestionV47\(question\);/);
   assert.match(html, /await deleteQuestionFromListV357\(index, event\.currentTarget\);\n\s+if \(isTrashedV16\(question\)\) showMenuV16\("my"\);/);
+});
+
+test('V410 riichi decisions keep both the dama and riichi loss, and grading uses the one chosen', async () => {
+  const zero = () => Array(37).fill(null);
+  const table = (dama, riichi) => [[dama, riichi]];
+  const adjD = zero(), adjR = zero(), lossD = zero(), lossR = zero(), confD = zero(), confR = zero();
+  adjD[12] = 9000; adjR[12] = 100; lossD[12] = 0; lossR[12] = 400; confD[12] = 0; confR[12] = 9900;
+  const action = { dahai_adj: table(adjD, adjR), dahai_loss: table(lossD, lossR), dahai_bad_conf: table(confD, confR) };
+  const report = { eval_info: { types: { 0: { bad_rule: { loss_ge: 0.02, conf_ge: 0.95 }, pt_mult: 30 } } } };
+  const evaluation = generator.lossEvaluation(report, action, {}, [], 1).evaluation;
+  const entry = evaluation.tiles['pin4'][0];
+  assert.equal(entry.lossPt, 0);
+  assert.deepEqual(JSON.parse(JSON.stringify(entry.variants)), { dama: { lossPt: 0, conf: 0, bad: false }, riichi: { lossPt: 1.2, conf: 99, bad: true } });
+  const context = { window: {}, localStorage: { getItem: () => null, setItem() {} } }; context.globalThis = context; vm.createContext(context);
+  vm.runInContext(await readFile(new URL('../public/naga-loss-v382.js', import.meta.url), 'utf8'), context);
+  const loss = context.MinkiruNagaLossV382;
+  const question = { models: [{ name: 'ニシキ' }], probabilities: { 'pin4': [90] }, adjustedProbabilities: { 'pin4': [90] }, lossEvaluation: evaluation };
+  assert.deepEqual([...loss.badFlags(question, 'pin4', 1, false)], [false]);
+  assert.deepEqual([...loss.badFlags(question, 'pin4', 1, true)], [true]);
+  assert.deepEqual([...loss.badFlags(question, 'pin4', 1)], [false]);
+  assert.match(loss.markup(question, { selected: 'pin4', riichi: true }), /pin4をリーチで切った場合[\s\S]*1\.20pt[\s\S]*損失悪手/);
+  const candidate = { models: [{ name: 'ニシキ' }], lossEvaluation: evaluation, actualDiscard: 'pin4', actualReach: true };
+  assert.equal(generator.lossLineLosses(candidate, [])[0].loss, 1.2);
 });

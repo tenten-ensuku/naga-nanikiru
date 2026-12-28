@@ -939,22 +939,29 @@
       var any = false;
       var entries = rules.map(function (rule, modelIndex) {
         if (!rule) return null;
-        var total = null, best = null;
+        var total = null, best = null, bestByRow = [null, null];
         [0, 1].forEach(function (row) {
           columns(tileNumber).forEach(function (column) {
             var value = cell(adj, modelIndex, row, column);
             if (value == null) return;
             total = (total || 0) + value;
             if (!best || value > best.value) best = { row: row, column: column, value: value };
+            if (!bestByRow[row] || value > bestByRow[row].value) bestByRow[row] = { row: row, column: column, value: value };
           });
         });
         if (total == null) return null;
         any = true;
-        var lossValue = (cell(loss, modelIndex, best.row, best.column) || 0) / 10000;
-        var confValue = (cell(conf, modelIndex, best.row, best.column) || 0) / 10000;
-        var flagValue = cell(flag, modelIndex, best.row, best.column);
-        var bad = flagValue != null ? flagValue > 0 : lossValue >= rule.lossGe && confValue >= rule.confGe;
-        return { total: total, lossPt: round(lossValue * rule.ptMult, 2), conf: round(confValue * 100, 1), bad: bad };
+        var judge = function (pick) {
+          var lossValue = (cell(loss, modelIndex, pick.row, pick.column) || 0) / 10000;
+          var confValue = (cell(conf, modelIndex, pick.row, pick.column) || 0) / 10000;
+          var flagValue = cell(flag, modelIndex, pick.row, pick.column);
+          var bad = flagValue != null ? flagValue > 0 : lossValue >= rule.lossGe && confValue >= rule.confGe;
+          return { lossPt: round(lossValue * rule.ptMult, 2), conf: round(confValue * 100, 1), bad: bad };
+        };
+        var result = Object.assign({ total: total }, judge(best));
+        // V410: a riichi decision keeps both variants, so riichi vs dama is judged by its own loss.
+        if (bestByRow[0] && bestByRow[1]) result.variants = { dama: judge(bestByRow[0]), riichi: judge(bestByRow[1]) };
+        return result;
       });
       probabilities[standard] = Array.from({ length: count }, function (_unused, modelIndex) {
         var entry = entries[modelIndex];
@@ -962,7 +969,10 @@
       });
       if (any) {
         tiles[standard] = entries.map(function (entry) {
-          return entry ? { lossPt: entry.lossPt, conf: entry.conf, bad: entry.bad } : null;
+          if (!entry) return null;
+          var out = { lossPt: entry.lossPt, conf: entry.conf, bad: entry.bad };
+          if (entry.variants) out.variants = entry.variants;
+          return out;
         });
       }
     }
@@ -971,7 +981,7 @@
       if (!parsed || !parsed.red) return;
       var standard = standardAppCode(parsed.index);
       if (probabilities[standard]) probabilities[parsed.app] = probabilities[standard].slice();
-      if (tiles[standard]) tiles[parsed.app] = tiles[standard].map(function (entry) { return entry ? Object.assign({}, entry) : null; });
+      if (tiles[standard]) tiles[parsed.app] = tiles[standard].map(function (entry) { return entry ? JSON.parse(JSON.stringify(entry)) : null; });
     });
     return {
       probabilities: probabilities,
@@ -1465,14 +1475,18 @@
       if (candidate.miai && index === candidate.miai.index) return;
       if (!judged(model.name)) return;
       var rule = models[index], entry = tiles[actual] && tiles[actual][index];
+      // V410: a riichi decision is judged by the variant actually played (riichi or dama).
+      if (entry && entry.variants) entry = entry.variants[candidate.actualReach ? "riichi" : "dama"] || entry;
       if (!rule || !entry || !Number.isFinite(Number(rule.lossPtThreshold)) || !Number.isFinite(Number(entry.lossPt))) return;
       result.push({ name: model.name, line: Number(rule.lossPtThreshold), loss: Number(entry.lossPt) });
     });
     if (candidate.miai && Array.isArray(candidate.miai.actions) && judged(candidate.miai.model || "Miai C")) {
       var actualIndex = tileIndex(candidate.actualDiscardNaga);
-      var losses = candidate.miai.actions.filter(function (action) {
+      var sameTile = candidate.miai.actions.filter(function (action) {
         return (action.type === "dahai" || action.type === "reach_dahai") && tileIndex(action.pai) === actualIndex && Number.isFinite(Number(action.loss));
-      }).map(function (action) { return Number(action.loss); });
+      });
+      var played = sameTile.filter(function (action) { return (action.type === "reach_dahai") === Boolean(candidate.actualReach); });
+      var losses = (played.length ? played : sameTile).map(function (action) { return Number(action.loss); });
       if (losses.length) result.push({ name: candidate.miai.model || "Miai C", line: MIAI_LOSS_LINE_PT_V404, loss: Math.min.apply(null, losses) });
     }
     return result;

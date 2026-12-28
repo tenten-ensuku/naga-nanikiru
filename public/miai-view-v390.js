@@ -135,8 +135,8 @@
     if (!model || question.decisionType === "call" || isMiai(model) || !model.recommendation) return "";
     const probs = question.probabilities || {};
     const percent = tile => Number(probs[tile]?.[modelIndex]);
-    const lossOf = tile => {
-      const entry = root.MinkiruNagaLossV382?.tileLoss?.(question, tile, modelIndex);
+    const lossOf = (tile, riichi = null) => {
+      const entry = root.MinkiruNagaLossV382?.tileLoss?.(question, tile, modelIndex, riichi);
       return entry ? Number(entry.lossPt) : null;
     };
     // V394: discards NAGA rated with a loss are listed even at 0%, by recommendation then loss.
@@ -157,15 +157,22 @@
     let compare = "";
     if (choice?.tile) {
       const same = choice.tile === pickTile && (choice.riichi === undefined || Boolean(choice.riichi) === riichi);
-      const mine = rowOf(choice.tile);
+      const mine = { ...rowOf(choice.tile), loss: lossOf(choice.tile, choice.riichi === undefined ? null : Boolean(choice.riichi)) };
       const value = same ? "" : lossText(mine.loss) || `推奨度 ${mine.prob.toFixed(1)}%`;
       compare = `<span class="miai-sep-v390" aria-hidden="true">${same ? "=" : "≠"}</span>${sideOf(same ? "is-match" : "is-differ", same ? "あなた：一致" : "あなた：不一致", value, mine, choice.riichi ? "リーチ 打" : "打")}`;
+    }
+    // V410: a riichi choice gets its own row with the riichi loss, when the question kept both variants.
+    function riichiRow() {
+      const variants = (question.lossEvaluation?.tiles?.[choice?.tile] || [])[modelIndex]?.variants;
+      if (!choice?.riichi || !variants?.riichi) return "";
+      const loss = Number(variants.riichi.lossPt);
+      return `<li class="is-riichi-v410">${act(choice.tile, "リーチ 打")}<span class="miai-tags-v390"><em>あなた</em></span><span class="miai-prob-v390"></span><span class="miai-loss-v390">${esc(lossText(loss) || "0.00pt")}</span></li>`;
     }
     const rows = shown.map(tile => {
       const row = rowOf(tile);
       const tags = [tile === choice?.tile ? "あなた" : "", tile === actual?.tile ? actualLabel : ""].filter(Boolean).map(tag => `<em>${tag}</em>`).join("");
       return `<li class="${tile === pickTile ? "is-top" : ""}" style="--miai-fill:${fill(row.prob)}%">${act(tile, "打")}<span class="miai-tags-v390">${tags}</span><span class="miai-prob-v390">${row.prob.toFixed(1)}%</span><span class="miai-loss-v390">${esc(lossText(row.loss))}</span></li>`;
-    }).join("");
+    }).join("") + riichiRow();
     const hasLossData = shown.some(tile => lossOf(tile) != null);
     const note = `数字は${esc(model.name)}の推奨度${hasLossData ? "、▲はNAGAが見積もった第一候補との損失（pt）" : ""}。${riichi ? "このモデルはリーチを推奨しています。" : ""}`;
     return `<section class="miai-view-v390 model-view-v394" aria-label="${esc(model.name)}の推奨"><div class="miai-card-v390">${sideOf("is-pick", model.name, "第一推奨", pick, riichi ? "リーチ 打" : "打")}${compare}</div><ol class="miai-list-v390">${rows}</ol><p class="miai-note-v390">${note}</p></section>`;

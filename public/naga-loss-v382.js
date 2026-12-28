@@ -34,16 +34,21 @@
     return question?.probabilities || {};
   }
 
-  function tileLoss(question, tile, modelIndex) {
+  // V410: riichi true/false picks that variant when the question kept both
+  // (riichi decisions generated from V410 on); otherwise the tile's best variant.
+  function tileLoss(question, tile, modelIndex, riichi = null) {
     if (!hasLoss(question)) return null;
     const entry = question.lossEvaluation.tiles[tile]?.[modelIndex];
-    return entry && Number.isFinite(Number(entry.lossPt)) ? entry : null;
+    const variant = riichi == null ? null : entry?.variants?.[riichi ? "riichi" : "dama"];
+    const pick = variant || entry;
+    return pick && Number.isFinite(Number(pick.lossPt)) ? pick : null;
   }
+  const hasVariants = (question, tile) => (question?.lossEvaluation?.tiles?.[tile] || []).some(entry => entry?.variants);
 
   // Per model: loss rule when this model has loss data, otherwise <= 5%.
-  function badFlags(question, tile, modelCount = (question?.models || []).length) {
+  function badFlags(question, tile, modelCount = (question?.models || []).length, riichi = null) {
     return Array.from({ length: modelCount }, (_unused, index) => {
-      const loss = hasLoss(question) && question.lossEvaluation.models?.[index] ? tileLoss(question, tile, index) : null;
+      const loss = hasLoss(question) && question.lossEvaluation.models?.[index] ? tileLoss(question, tile, index, riichi) : null;
       if (loss) return Boolean(loss.bad);
       return Number(question?.probabilities?.[tile]?.[index] ?? 0) <= RAW_BAD_PERCENT;
     });
@@ -57,21 +62,22 @@
     return entry ? `${Number(entry.lossPt).toFixed(2)}pt` : "—";
   }
 
-  function markup(question, { selected = null, actual = null, indices = null, tileLabel = String } = {}) {
+  function markup(question, { selected = null, actual = null, indices = null, tileLabel = String, riichi = null, actualRiichi = null } = {}) {
     if (question?.decisionType === "call" || !hasAdjusted(question)) return "";
     const current = mode();
     const toggle = `<div class="naga-loss-toggle-v382" role="group" aria-label="推奨度バーの種類">${[["adj", "損失補正"], ["raw", "従来"]].map(([value, label]) => `<button type="button" data-naga-bar-mode-v382="${value}" aria-pressed="${current === value}">${label}</button>`).join("")}</div>`;
     const models = question.models || [];
     const order = (Array.isArray(indices) && indices.length ? indices : models.map((_model, index) => index))
-      .filter(index => models[index] && tileLoss(question, selected, index));
+      .filter(index => models[index] && tileLoss(question, selected, index, riichi));
+    const pastDiffers = actual && (actual !== selected || (riichi != null && actualRiichi != null && Boolean(riichi) !== Boolean(actualRiichi) && hasVariants(question, actual)));
     const rows = order.map(index => {
-      const mine = tileLoss(question, selected, index);
-      const past = actual && actual !== selected ? tileLoss(question, actual, index) : null;
+      const mine = tileLoss(question, selected, index, riichi);
+      const past = pastDiffers ? tileLoss(question, actual, index, actualRiichi) : null;
       const badge = mine?.bad ? `<span class="naga-loss-bad-v382">損失悪手</span>` : "";
       return `<li><span class="naga-loss-model-v382">${esc(models[index].name)}</span><span class="naga-loss-value-v382"><b>${lossText(mine)}</b>${badge}</span>${past ? `<span class="naga-loss-past-v382">当時 ${lossText(past)}${past.bad ? "（損失悪手）" : ""}</span>` : ""}</li>`;
     }).join("");
     const lossBlock = rows
-      ? `<p class="naga-loss-title-v382">予測損失（${esc(tileLabel(selected))}を切った場合）</p><ul class="naga-loss-list-v382">${rows}</ul><p class="naga-loss-note-v382">第一候補と比べた損の見積もり。損失が基準以上かつ悪手確信度95%以上で「損失悪手」です（正誤もこの基準で判定。損失評価のないモデルは推奨率5％以下）。</p>`
+      ? `<p class="naga-loss-title-v382">予測損失（${esc(tileLabel(selected))}を${riichi != null && hasVariants(question, selected) ? (riichi ? "リーチで" : "ダマで") : ""}切った場合）</p><ul class="naga-loss-list-v382">${rows}</ul><p class="naga-loss-note-v382">第一候補と比べた損の見積もり。損失が基準以上かつ悪手確信度95%以上で「損失悪手」です（正誤もこの基準で判定。損失評価のないモデルは推奨率5％以下）。</p>`
       : "";
     return `<section class="naga-loss-v382" aria-label="NAGAの損失評価"><div class="naga-loss-head-v382"><span>推奨度バー</span>${toggle}</div>${lossBlock}</section>`;
   }
