@@ -81,7 +81,8 @@
   }
 
   const pt = value => value == null || !Number.isFinite(Number(value)) ? "" : (Number(value) < 0 ? "−" : "") + Math.abs(Number(value)).toFixed(1) + "pt";
-  const loss = action => action.loss == null ? "" : action.loss < 0.05 ? "" : "▲" + Number(action.loss).toFixed(1) + "pt";
+  // V411: a zero loss is shown as 0, not left blank.
+  const loss = action => action.loss == null ? "" : action.loss < 0.05 ? "0.0pt" : "▲" + Number(action.loss).toFixed(1) + "pt";
   function actionMarkup(action, question, tileImage) {
     const tiles = tilesOf(action).filter(Boolean).map(tile => `<span class="miai-tile-v390">${tileImage(tile)}</span>`).join("");
     return `<span class="miai-act-v390">${tiles ? `<span class="miai-tiles-v390">${tiles}</span>` : ""}<strong>${esc(verbOf(action, question))}</strong></span>`;
@@ -150,7 +151,7 @@
     const pickTile = model.recommendation;
     const riichi = model.riichi === true;
     const act = (tile, verb) => `<span class="miai-act-v390"><span class="miai-tiles-v390"><span class="miai-tile-v390">${tileImage(tile)}</span></span><strong>${esc(verb)}</strong></span>`;
-    const lossText = value => value == null || value <= 0 ? "" : "▲" + value.toFixed(2) + "pt";
+    const lossText = value => value == null ? "" : value <= 0 ? "0.00pt" : "▲" + value.toFixed(2) + "pt";
     const fill = value => Math.max(0, Math.min(100, Number(value) || 0));
     const pick = rowOf(pickTile);
     const sideOf = (cls, head, value, row, verb) => `<div class="miai-side-v390 ${cls}" style="--miai-fill:${fill(row.prob)}%"><span class="miai-side-head-v390"><small>${esc(head)}</small><span>${esc(value)}</span></span>${act(row.tile, verb)}</div>`;
@@ -166,7 +167,7 @@
       const variants = (question.lossEvaluation?.tiles?.[choice?.tile] || [])[modelIndex]?.variants;
       if (!choice?.riichi || !variants?.riichi) return "";
       const loss = Number(variants.riichi.lossPt);
-      return `<li class="is-riichi-v410">${act(choice.tile, "リーチ 打")}<span class="miai-tags-v390"><em>あなた</em></span><span class="miai-prob-v390"></span><span class="miai-loss-v390">${esc(lossText(loss) || "0.00pt")}</span></li>`;
+      return `<li class="is-riichi-v410">${act(choice.tile, "リーチ 打")}<span class="miai-tags-v390"><em>あなた</em></span><span class="miai-prob-v390"></span><span class="miai-loss-v390">${esc(lossText(loss))}</span></li>`;
     }
     const rows = shown.map(tile => {
       const row = rowOf(tile);

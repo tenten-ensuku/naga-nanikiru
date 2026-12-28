@@ -425,3 +425,17 @@ test('V410 riichi decisions keep both the dama and riichi loss, and grading uses
   const candidate = { models: [{ name: 'ニシキ' }], lossEvaluation: evaluation, actualDiscard: 'pin4', actualReach: true };
   assert.equal(generator.lossLineLosses(candidate, [])[0].loss, 1.2);
 });
+
+test('V411 a zero loss is shown as 0 in the NAGA model list and the Miai list', async () => {
+  const context = { window: {}, localStorage: { getItem: () => null, setItem() {} } }; context.globalThis = context; vm.createContext(context);
+  vm.runInContext(await readFile(new URL('../public/naga-loss-v382.js', import.meta.url), 'utf8'), context);
+  vm.runInContext(await readFile(new URL('../public/miai-view-v390.js', import.meta.url), 'utf8'), context);
+  const view = context.MinkiruMiaiViewV390;
+  const question = { decisionType: 'discard', models: [{ name: 'ニシキ', recommendation: 'pin4' }], probabilities: { pin4: [90], man1: [10] }, adjustedProbabilities: { pin4: [90] },
+    lossEvaluation: { models: [{ lossPtThreshold: 0.6 }], tiles: { pin4: [{ lossPt: 0, bad: false }], man1: [{ lossPt: 1.5, bad: true }] } } };
+  const html = view.modelMarkup(question, 0, { choice: { tile: 'man1' } });
+  assert.match(html, /90\.0%<\/span><span class="miai-loss-v390">0\.00pt</);
+  assert.match(html, /▲1\.50pt/);
+  const miai = view.markup({ decisionType: 'discard', miai: { ev: 0, actions: [{ type: 'dahai', pai: '4p', prob: 90, loss: 0 }, { type: 'dahai', pai: '1m', prob: 10, loss: 0.8 }] } }, { choice: { tile: 'man1' } });
+  assert.match(miai, /0\.0pt/);
+});
