@@ -11,7 +11,7 @@ test("renders the v87 scene and half-game generator controls", async () => {
     readFile(indexUrl, "utf8").then(text => text + appCss()),
     readFile(generatorUrl, "utf8")
   ]);
-  assert.match(html, /const APP_VERSION = 408/);
+  assert.match(html, /const APP_VERSION = 409/);
   assert.match(html, /function captureGeneratorFormDraftV157\(\)/);
   assert.match(html, /destination: document\.getElementById\("generatorDestinationSelect"\)\?\.value \|\| generatorDestinationV130 \|\| ""/);
   assert.match(html, /function restoreGeneratorFormDraftV157\(draft\)/);
@@ -190,7 +190,7 @@ test("renders the v87 scene and half-game generator controls", async () => {
   assert.match(html, /id="nextQuestionButton"[^>]*>次の問題へ<\/button>/);
   assert.match(html, /id="nextQuestionBottomButton"[^>]*>次の問題へ<\/button>/);
   assert.doesNotMatch(html, /id="resetButton"/);
-  assert.match(html, /id="currentManageButton"[^>]*>整理<\/button>/);
+  assert.match(html, /id="currentManageButton"[^>]*hidden>削除<\/button>/);
   assert.doesNotMatch(html, /function renderSessionResultV44|data-result-action/);
 });
 

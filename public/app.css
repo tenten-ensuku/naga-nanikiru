@@ -11805,3 +11805,7 @@ html[data-theme] .next-float-v368 {
 @media (max-width:700px){#menuPanel[data-view="generator"] .gen-miai-bot-options-v407{grid-template-columns:1fr}}
 #menuPanel[data-view="generator"] .gen-miai-bot-options-v407 label,#menuPanel[data-view="generator"] .gen-miai-bot-options-v407 label *{text-align:left;justify-content:flex-start}
 #menuPanel[data-view="generator"] .gen-miai-bot-options-v407 label{align-items:stretch}
+/* V409: the answer screen's delete button (managers only). */
+.answer-organize-button.answer-delete-button-v409[hidden]{display:none!important}
+.page:not(.menu-active) .answer-organize-button.answer-delete-button-v409{color:#ffd9d4;border-color:rgba(255,120,104,.55)}
+html[data-theme="light"] .page:not(.menu-active) .answer-organize-button.answer-delete-button-v409{color:#b3261e;border-color:rgba(179,38,30,.45)}

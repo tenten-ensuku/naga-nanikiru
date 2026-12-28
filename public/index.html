@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" type="image/png" sizes="32x32" href="/naga-nanikiru/icons/favicon-32.png?v=408">
-  <link rel="apple-touch-icon" sizes="180x180" href="/naga-nanikiru/icons/apple-touch-icon-180.png?v=408">
-  <link rel="manifest" href="/naga-nanikiru/manifest.webmanifest?v=408">
+  <link rel="icon" type="image/png" sizes="32x32" href="/naga-nanikiru/icons/favicon-32.png?v=409">
+  <link rel="apple-touch-icon" sizes="180x180" href="/naga-nanikiru/icons/apple-touch-icon-180.png?v=409">
+  <link rel="manifest" href="/naga-nanikiru/manifest.webmanifest?v=409">
   <title>みん切る｜みんなの何切る問題集</title>
   <link rel="preload" as="image" href="assets/loading-screen-v243.png" fetchpriority="high">
   <meta name="description" content="みん切るは、NAGA URLから問題をつくり、解いて、仲間と共有できる麻雀学習アプリです。">
   <meta name="theme-color" content="#f3f6f7">
-  <script src="theme-v259.js?v=408"></script>
+  <script src="theme-v259.js?v=409"></script>
   <meta property="og:type" content="website">
   <meta property="og:title" content="みん切る｜みんなの何切る問題集">
   <meta property="og:description" content="みん切るは、NAGA URLから問題をつくり、解いて、仲間と共有できる麻雀学習アプリです。">
@@ -65,7 +65,7 @@
           } else if (source) file = "external";
         } catch { /* Source metadata may be unavailable. */ }
         const position = value => Number.isSafeInteger(Number(value)) && Number(value) > 0 ? Number(value) : 0;
-        return `確認コード：V408 / ${kind} / ${name} / ${file}:${position(line)}:${position(column)}`;
+        return `確認コード：V409 / ${kind} / ${name} / ${file}:${position(line)}:${position(column)}`;
       };
       const showStatus = () => {
         const status = document.getElementById("startupStatusV236");
@@ -109,8 +109,8 @@
       };
     })();
   </script>
-  <link rel="stylesheet" href="app.css?v=408">
-  <script defer src="theme-quick-v295.js?v=408"></script>
+  <link rel="stylesheet" href="app.css?v=409">
+  <script defer src="theme-quick-v295.js?v=409"></script>
 </head>
 <body class="auth-gate-open">
   <section class="startup-screen-v236" id="startupScreenV236" aria-label="みん切るを準備中">
@@ -278,7 +278,7 @@
         <button class="next-button" id="nextQuestionBottomButton" type="button" hidden>次の問題へ</button>
         <div class="answer-steps-v374" role="group" aria-label="前後の問題へ移動"><button class="answer-step-v374" type="button" data-question-step="-1">‹ 前</button><button class="answer-step-v374" type="button" data-question-step="1">次 ›</button></div>
         <button class="answer-organize-button" id="currentFavoriteButton" type="button" title="この問題集でお気に入りに登録します">☆ お気に入り</button>
-        <button class="answer-organize-button" id="currentManageButton" type="button" title="この問題を整理・編集します">整理</button>
+        <button class="answer-organize-button answer-delete-button-v409" id="currentManageButton" type="button" title="この問題を削除します。回答履歴・コメントは残り、問題一覧から元に戻せます" hidden>削除</button>
       </div>
     </section>
 
@@ -466,45 +466,45 @@
   </dialog>
 
   <script src="runtime-config.js"></script>
-  <script src="supabase-sync-v48.js?v=408"></script>
-  <script src="drill-ux-v44.js?v=408"></script>
-  <script src="notifications-v314.js?v=408"></script>
-  <script src="navigation-v234.js?v=408"></script>
-  <script src="book-builder-v235.js?v=408"></script>
-  <script src="library-order-v215.js?v=408"></script>
-  <script src="content-dates-v246.js?v=408"></script>
-  <script src="question-header-v250.js?v=408"></script>
-  <script src="library-v214.js?v=408"></script>
-  <script src="collection-admin-v328.js?v=408"></script>
-  <script src="standard-reactions-v329.js?v=408"></script>
-  <script src="naga-generator-v44.js?v=408"></script>
-  <script src="comment-tools-v274.js?v=408"></script>
-  <script src="mobile-comments-v316.js?v=408"></script>
-  <script src="comment-selection-v321.js?v=408"></script>
-  <script src="comment-composer-v324.js?v=408"></script>
-  <script src="inline-comment-v322.js?v=408"></script>
-  <script src="naga-board-state-v248.js?v=408"></script>
-  <script src="naga-board-v248.js?v=408"></script>
-  <script src="call-choices-v346.js?v=408"></script>
-  <script src="reaction-search-v356.js?v=408"></script>
-  <script src="study-model-v351.js?v=408"></script>
-  <script src="answer-flow-v368.js?v=408"></script>
-  <script src="hand-tray-v379.js?v=408"></script>
-  <script src="naga-loss-v382.js?v=408"></script>
-  <script src="miai-v389.js?v=408"></script>
-  <script src="miai-view-v390.js?v=408"></script>
-  <script src="dora-sheen-v333.js?v=408"></script>
-  <script src="sound-v342.js?v=408"></script>
-  <script src="hand-mask-v237.js?v=408"></script>
-  <script src="menu-sections-v239.js?v=408"></script>
-  <script src="workspace-ui-v240.js?v=408"></script>
-  <script src="generation-confirm-v241.js?v=408"></script>
-  <script src="collection-deletion-v244.js?v=408"></script>
-  <script src="collection-managers-v290.js?v=408"></script>
+  <script src="supabase-sync-v48.js?v=409"></script>
+  <script src="drill-ux-v44.js?v=409"></script>
+  <script src="notifications-v314.js?v=409"></script>
+  <script src="navigation-v234.js?v=409"></script>
+  <script src="book-builder-v235.js?v=409"></script>
+  <script src="library-order-v215.js?v=409"></script>
+  <script src="content-dates-v246.js?v=409"></script>
+  <script src="question-header-v250.js?v=409"></script>
+  <script src="library-v214.js?v=409"></script>
+  <script src="collection-admin-v328.js?v=409"></script>
+  <script src="standard-reactions-v329.js?v=409"></script>
+  <script src="naga-generator-v44.js?v=409"></script>
+  <script src="comment-tools-v274.js?v=409"></script>
+  <script src="mobile-comments-v316.js?v=409"></script>
+  <script src="comment-selection-v321.js?v=409"></script>
+  <script src="comment-composer-v324.js?v=409"></script>
+  <script src="inline-comment-v322.js?v=409"></script>
+  <script src="naga-board-state-v248.js?v=409"></script>
+  <script src="naga-board-v248.js?v=409"></script>
+  <script src="call-choices-v346.js?v=409"></script>
+  <script src="reaction-search-v356.js?v=409"></script>
+  <script src="study-model-v351.js?v=409"></script>
+  <script src="answer-flow-v368.js?v=409"></script>
+  <script src="hand-tray-v379.js?v=409"></script>
+  <script src="naga-loss-v382.js?v=409"></script>
+  <script src="miai-v389.js?v=409"></script>
+  <script src="miai-view-v390.js?v=409"></script>
+  <script src="dora-sheen-v333.js?v=409"></script>
+  <script src="sound-v342.js?v=409"></script>
+  <script src="hand-mask-v237.js?v=409"></script>
+  <script src="menu-sections-v239.js?v=409"></script>
+  <script src="workspace-ui-v240.js?v=409"></script>
+  <script src="generation-confirm-v241.js?v=409"></script>
+  <script src="collection-deletion-v244.js?v=409"></script>
+  <script src="collection-managers-v290.js?v=409"></script>
   <script>
     const APP_ID = "naga-nanikiru";
     const APP_BASE_PATH = "/naga-nanikiru/";
-    const APP_VERSION = 408;
+    const APP_VERSION = 409;
     const storageKey = (name) => `${APP_ID}:${name}`;
     const DEFAULT_COLLECTION_SLUG = "906571ede3684fa9b3d3e10e";
     const SCENE = {
@@ -2655,7 +2655,7 @@
         const ANNOUNCEMENT_SEEN_STORAGE_KEY_V65 = storageKey("announcement-seen-v1");
         // V378: announcements are only for changes students and everyone can see. Releases that only
         // affect the owner / administrators, or change nothing visible, are listed here instead.
-        const APP_UNANNOUNCED_RELEASES_V378 = Object.freeze([362, 364, 365, 367, 371, 372, 377, 378]);
+        const APP_UNANNOUNCED_RELEASES_V378 = Object.freeze([362, 364, 365, 367, 371, 372, 377, 378, 409]);
         const APP_ANNOUNCEMENTS_V66 = [
           {"version":408,"date":"2026-12-28","publishedAt":"2026-12-28T15:00:00.000Z","title":"本の正誤基準でもMiai A・Bを選べます","body":"「この本の正誤基準」に、Miai A（トップ狙い）とMiai B（バランス）を加えました。そのモデルで解析した問題は、そのモデルの基準で採点します。解析していない問題は、これまでどおりニシキで採点します。"},
           {"version":407,"date":"2026-12-28","publishedAt":"2026-12-28T14:00:00.000Z","title":"MiAiの解析で、Miai A・B・Cを選べるようにしました","body":"問題を作るときのMiAi解析で、使うモデルを選べるようにしました。Miai Aはトップ狙い（1着重視の配分）、Miai Bはバランス（順位の差が均等な配分）、Miai Cはラス回避（天鳳の段位戦の配分）です。それぞれの説明も表示します。"},
@@ -6596,6 +6596,7 @@
         const miaiSourceLink = document.getElementById("miaiSourceLinkV406");
         const miaiReviewUrl = window.MinkiruMiaiViewV390.reviewUrl(SCENE);
         if (miaiSourceLink) { miaiSourceLink.hidden = !miaiReviewUrl; miaiSourceLink.href = miaiReviewUrl || "#"; }
+        document.getElementById("currentManageButton").hidden = !canDeleteQuestionV47(question);
         syncThreadLinkV222(SCENE);
         renderImportQuestionButtonV115();
         const jsonBoardHost = document.getElementById("jsonBoardV248");
@@ -10215,7 +10216,13 @@
           button.classList.toggle("is-active", active);
           button.textContent = active ? "★ お気に入り済" : "☆ お気に入り";
         });
-        document.getElementById("currentManageButton").addEventListener("click", () => openQuestionManageV44(currentQuestionIndexV16));
+        // V409: the answer screen deletes directly (same as the list's 削除), then shows the list with 元に戻す.
+        document.getElementById("currentManageButton").addEventListener("click", async event => {
+          const index = currentQuestionIndexV16, question = questionsV16[index];
+          if (!question || !canDeleteQuestionV47(question)) return;
+          await deleteQuestionFromListV357(index, event.currentTarget);
+          if (isTrashedV16(question)) showMenuV16("my");
+        });
         document.getElementById("questionManageDialog").addEventListener("click", event => {
           const button = event.target.closest("[data-manage-action]");
           if (button) manageQuestionV44(button.dataset.manageAction);

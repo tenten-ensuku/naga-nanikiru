@@ -394,3 +394,10 @@ test("V408 Miai A and B are book grading bases too; tables widened from the V390
     assert.throws(() => db.sqlite.prepare("UPDATE study_model_preferences SET model='Miai Z'").run(), /CHECK/);
   } finally { db.close(); }
 });
+
+test('V409 the answer screen shows 削除 (not 整理) only to managers and deletes like the list', async () => {
+  const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
+  assert.match(html, /id="currentManageButton"[^>]*hidden>削除<\/button>/);
+  assert.match(html, /document\.getElementById\("currentManageButton"\)\.hidden = !canDeleteQuestionV47\(question\);/);
+  assert.match(html, /await deleteQuestionFromListV357\(index, event\.currentTarget\);\n\s+if \(isTrashedV16\(question\)\) showMenuV16\("my"\);/);
+});
