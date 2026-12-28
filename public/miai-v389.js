@@ -8,6 +8,15 @@
   "use strict";
   const MODEL_NAME = "Miai C";
   const BOT = "C";
+  // V407: the creator picks the style. Same weights, another reward (rank-gap
+  // weights from mikiri.json); a reward unit is 12500 x (sum of weights) / 15000 pt.
+  const BOTS = Object.freeze({
+    A: Object.freeze({ bot: "A", name: "Miai A", weights: [9, 3, 3, 1] }),
+    B: Object.freeze({ bot: "B", name: "Miai B", weights: [6, 6, 6, 1] }),
+    C: Object.freeze({ bot: "C", name: "Miai C", weights: [3, 3, 9, 1] })
+  });
+  const botOf = bot => BOTS[bot] || BOTS[BOT];
+  const ptPerUnit = bot => 12500 * botOf(bot).weights.reduce((sum, value) => sum + value, 0) / (1.5 * 10000);
   const MJAI_KEYS = ["type", "actor", "target", "pai", "consumed", "tsumogiri", "bakaze", "kyoku", "honba", "kyotaku", "oya", "scores", "tehais", "dora_marker", "deltas", "reason"];
   const TILE_COLUMNS = (() => {
     const columns = {};
@@ -66,7 +75,8 @@
   const PT_PER_UNIT = 12500 * 16 / (1.5 * 10000);
   const VALUE_SUPPORT = [-6, 9];
   const round = (value, digits) => Math.round(value * 10 ** digits) / 10 ** digits;
-  function viewFrom(result) {
+  function viewFrom(result, bot = BOT) {
+    const unit = ptPerUnit(bot);
     const merged = new Map();
     for (const candidate of result?.top_k || []) {
       const event = candidate.mjai;
@@ -84,14 +94,14 @@
     const temperature = Number(result.temperature);
     const values = Array.isArray(result.value_probs) ? result.value_probs : null;
     const ev = values && values.length > 1
-      ? values.reduce((sum, p, i) => sum + p * (VALUE_SUPPORT[0] + i * (VALUE_SUPPORT[1] - VALUE_SUPPORT[0]) / (values.length - 1)), 0) * PT_PER_UNIT
+      ? values.reduce((sum, p, i) => sum + p * (VALUE_SUPPORT[0] + i * (VALUE_SUPPORT[1] - VALUE_SUPPORT[0]) / (values.length - 1)), 0) * unit
       : null;
     return {
       ev: ev == null ? null : round(ev, 2),
       actions: items.filter((item, i) => i < 3 || item.prob >= 0.001).slice(0, 10).map(item => ({
         type: item.type, pai: item.pai, consumed: item.consumed,
         prob: round(item.prob * 100, 1),
-        loss: Number.isFinite(temperature) && Number.isFinite(item.logit) ? round((best - item.logit) * temperature * PT_PER_UNIT, 2) : null
+        loss: Number.isFinite(temperature) && Number.isFinite(item.logit) ? round((best - item.logit) * temperature * unit, 2) : null
       }))
     };
   }
@@ -134,10 +144,11 @@
 
   // Adds Miai as model index N (after the NAGA types) for the analysed seat:
   // discards with riichi, kan, tsumo/ron, nine-terminal draws and calls.
-  function augmentReport(report, seat, results, sources) {
+  function augmentReport(report, seat, results, sources, bot = BOT) {
     const copy = structuredClone(report);
     const index = modelNames(copy).length;
-    copy.naga_types = { ...(copy.naga_types || {}), [index]: MODEL_NAME };
+    const name = botOf(bot).name;
+    copy.naga_types = { ...(copy.naga_types || {}), [index]: name };
     let decisions = 0;
     results.forEach((result, position) => {
       const source = sources[position];
@@ -182,10 +193,10 @@
         used = true;
       }
       if (!used) return;
-      entry.miai_view = viewFrom(result);
+      entry.miai_view = viewFrom(result, bot);
       decisions += 1;
     });
-    copy.miai = { model: MODEL_NAME, seat, decisions, index };
+    copy.miai = { model: name, bot: botOf(bot).bot, seat, decisions, index };
     return copy;
   }
 
@@ -217,7 +228,8 @@
   }
 
   // Browser only. onProgress({stage:"download"|"analyze", done, total, fraction?, remainingMs?}).
-  async function analyze(report, seat, { kyoku = null, onProgress = null } = {}) {
+  async function analyze(report, seat, { kyoku = null, onProgress = null, bot = BOT } = {}) {
+    bot = botOf(bot).bot;
     if (!Number.isInteger(seat) || seat < 0 || seat > 3) throw new Error("MiAi解析の対象プレイヤーを選んでください。");
     const sdk = await import(`${ASSET_BASE}index.js`);
     const modelBytes = await sdk.loadModelBytesWithCache({
@@ -234,7 +246,7 @@
     try {
       for (let i = 0; i < count; i += 1) {
         clients.push(await sdk.Riichi4P.create({
-          modelBytes: modelBytes.slice(), wasmUrl, wgslUrl, seat, bot: BOT, topK: 64,
+          modelBytes: modelBytes.slice(), wasmUrl, wgslUrl, seat, bot, topK: 64,
           backend: count === 1 ? "auto" : "wasm",
           eastOnly: report?.report_info?.hanchan === false
         }));
@@ -283,7 +295,7 @@
       } finally {
         if (timer) root.clearInterval(timer);
       }
-      const augmented = augmentReport(report, seat, results, sources);
+      const augmented = augmentReport(report, seat, results, sources, bot);
       augmented.miai.kyoku = Number.isInteger(kyoku) ? kyoku : null;
       return augmented;
     } finally {
@@ -291,5 +303,5 @@
     }
   }
 
-  root.MinkiruMiaiV389 = Object.freeze({ MODEL_NAME, BOT, MODEL_URL, MODEL_SHA256, seatEvents, kyokuChunks, augmentReport, detailFrom, huroRowFrom, viewFrom, modelNames, workerCount, analyze });
+  root.MinkiruMiaiV389 = Object.freeze({ MODEL_NAME, BOT, BOTS, ptPerUnit, MODEL_URL, MODEL_SHA256, seatEvents, kyokuChunks, augmentReport, detailFrom, huroRowFrom, viewFrom, modelNames, workerCount, analyze });
 })(globalThis);

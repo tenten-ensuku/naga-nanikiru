@@ -7,7 +7,8 @@
   const MODEL_NAME = "Miai C";
   const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
   const has = question => Boolean(question && question.miai && Array.isArray(question.miai.actions) && question.miai.actions.length);
-  const isMiai = model => String(model && model.name || model || "") === MODEL_NAME;
+  // V407: Miai A / B / C (the creator picks the style when analysing).
+  const isMiai = model => /^Miai [ABC]$/.test(String(model && model.name || model || ""));
   const miaiIndex = question => (question?.models || []).findIndex(isMiai);
   // Indices of the models drawn as bars: every model except Miai.
   const barIndices = (question, indices) => (indices || (question?.models || []).map((_, i) => i)).filter(i => !isMiai(question?.models?.[i]));
@@ -103,7 +104,7 @@
       const tags = [action === mine ? "あなた" : "", action === then ? "当時" : ""].filter(Boolean).map(tag => `<em>${tag}</em>`).join("");
       return `<li class="${action === top ? "is-top" : ""}" style="--miai-fill:${Math.max(0, Math.min(100, Number(action.prob) || 0))}%">${actionMarkup(action, question, tileImage)}<span class="miai-tags-v390">${tags}</span><span class="miai-prob-v390">${Number(action.prob).toFixed(1)}%</span><span class="miai-loss-v390">${esc(loss(action))}</span></li>`;
     }).join("");
-    return `<section class="miai-view-v390" aria-label="Miai Cの推奨"><div class="miai-card-v390">${side("is-pick", MODEL_NAME, ev, top, question, tileImage)}${compare ? `<span class="miai-sep-v390" aria-hidden="true">${same ? "=" : "≠"}</span>${compare}` : ""}</div><ol class="miai-list-v390">${rows}</ol><p class="miai-note-v390">数字は選ぶ確率、▲は最善手との期待値の差（pt）。解析AI：Miai Mahjong by nanomena</p></section>`;
+    return `<section class="miai-view-v390" aria-label="${question?.miai?.model || MODEL_NAME}の推奨"><div class="miai-card-v390">${side("is-pick", question?.miai?.model || MODEL_NAME, ev, top, question, tileImage)}${compare ? `<span class="miai-sep-v390" aria-hidden="true">${same ? "=" : "≠"}</span>${compare}` : ""}</div><ol class="miai-list-v390">${rows}</ol><p class="miai-note-v390">数字は選ぶ確率、▲は最善手との期待値の差（pt）。解析AI：Miai Mahjong by nanomena</p></section>`;
   }
 
   // V392: like Miai's hand view, each discard's probability fills its tile from

@@ -138,9 +138,9 @@ test("V390 screens show Miai as its card and keep NAGA bars", async () => {
 
 test('V391 extraction offers Miai C beside the NAGA types and turns on MiAi when it is chosen', async () => {
   const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
-  assert.match(html, /reported\.length && !reported\.includes\("Miai C"\) \? \[\.\.\.reported, "Miai C"\] : reported/);
-  assert.match(html, /selectedGeneratorModelNamesV46\(\)\[0\] === "Miai C" && !generatorReportV44\?\.miai\) \{\s*persistGeneratorFormDraftV157\(\);\s*void runMiaiAnalysisV396\(\);/);
-  assert.match(html, /generatorMiaiV389 = generatorMiaiV389 \|\| force \|\| selectedGeneratorModelNamesV46\(\)\[0\] === "Miai C";/);
+  assert.match(html, /reported\.length && !reported\.some\(name => window\.MinkiruMiaiViewV390\.isMiai\(name\)\) \? \[\.\.\.reported, miaiName\] : reported/);
+  assert.match(html, /window\.MinkiruMiaiViewV390\.isMiai\(selectedGeneratorModelNamesV46\(\)\[0\]\) && !generatorReportV44\?\.miai\) \{\s*persistGeneratorFormDraftV157\(\);\s*void runMiaiAnalysisV396\(\);/);
+  assert.match(html, /generatorMiaiV389 = generatorMiaiV389 \|\| force \|\| window\.MinkiruMiaiViewV390\.isMiai\(selectedGeneratorModelNamesV46\(\)\[0\]\);/);
 });
 
 test('V391 preview with Miai C frames its pick and keeps NAGA bars for reference', async () => {
@@ -351,4 +351,24 @@ test('V406 Miai questions carry their kyoku log and open in Miai\'s viewer with 
   const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
   assert.match(html, /id="miaiSourceLinkV406"[^>]*hidden>/);
   assert.match(html, /<b class="source-badge-v406 is-naga" aria-hidden="true">NAGA<\/b>/);
+});
+
+test('V407 the creator picks Miai A, B or C, each explained, and the analysis uses that style', async () => {
+  const context = { window: {}, navigator: {}, location: { href: 'http://x/' }, structuredClone }; context.globalThis = context; vm.createContext(context);
+  vm.runInContext(await readFile(new URL('../public/miai-v389.js', import.meta.url), 'utf8'), context);
+  vm.runInContext(await readFile(new URL('../public/miai-view-v390.js', import.meta.url), 'utf8'), context);
+  const miai = context.MinkiruMiaiV389 || context.window.MinkiruMiaiV389;
+  const view = context.MinkiruMiaiViewV390 || context.window.MinkiruMiaiViewV390;
+  assert.deepEqual(['A', 'B', 'C'].map(bot => miai.BOTS[bot].name), ['Miai A', 'Miai B', 'Miai C']);
+  assert.equal(miai.ptPerUnit('C'), 12500 * 16 / (1.5 * 10000));
+  assert.equal(miai.ptPerUnit('B'), 12500 * 19 / (1.5 * 10000));
+  const report = { naga_types: { 0: 'ニシキ' }, pred: [] };
+  assert.equal(miai.augmentReport(report, 0, [], [], 'A').miai.model, 'Miai A');
+  assert.equal(miai.augmentReport(report, 0, [], [], 'A').naga_types[1], 'Miai A');
+  assert.ok(['Miai A', 'Miai B', 'Miai C'].every(name => view.isMiai(name)) && !view.isMiai('ニシキ'));
+  const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
+  assert.match(html, /<legend>解析に使うモデル<\/legend>/);
+  for (const label of ['トップ狙い', 'バランス', 'ラス回避']) assert.match(html, new RegExp(`label: "${label}"`));
+  assert.match(html, /bot: bot\.bot,\n\s+onProgress: showMiaiProgressV396/);
+  assert.match(html, /const key = `\$\{spec\.reportId\}:\$\{seat\}:\$\{bot\.bot\}`;/);
 });

@@ -11790,3 +11790,18 @@ html[data-theme] .next-float-v368 {
 .source-badge-v406{display:inline-block;padding:1px 5px;border-radius:4px;font-size:11px;font-weight:900;letter-spacing:.04em;line-height:1.4}
 .source-badge-v406.is-naga{background:#1d3f8f;color:#fff}
 .source-badge-v406.is-miai{background:#7cbf3b;color:#12300a}
+/* V407: choose Miai A / B / C before analysing. */
+#menuPanel[data-view="generator"] .gen-miai-bots-v407{margin:10px 0 8px;padding:0;border:0;min-width:0}
+#menuPanel[data-view="generator"] .gen-miai-bots-v407 legend{margin:0 0 6px;padding:0;font-size:14px;font-weight:800}
+#menuPanel[data-view="generator"] .gen-miai-bot-options-v407{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#menuPanel[data-view="generator"] .gen-miai-bot-options-v407 label{position:relative;display:flex;flex-direction:column;gap:4px;padding:10px 10px 10px 34px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);color:var(--ink);cursor:pointer;line-height:1.45}
+#menuPanel[data-view="generator"] .gen-miai-bot-options-v407 label:has(:checked){border-color:#7cbf3b;background:color-mix(in srgb,#7cbf3b 13%,transparent);box-shadow:0 0 0 1px #7cbf3b}
+#menuPanel[data-view="generator"] .gen-miai-bot-options-v407 input{position:absolute;left:11px;top:13px;width:16px;height:16px;margin:0;accent-color:#5d9b24}
+#menuPanel[data-view="generator"] .gen-miai-bot-options-v407 span{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+#menuPanel[data-view="generator"] .gen-miai-bot-options-v407 b{font-size:15px;font-weight:900}
+#menuPanel[data-view="generator"] .gen-miai-bot-options-v407 em{font-style:normal;font-size:13px;font-weight:800;color:#4f8a1c}
+#menuPanel[data-view="generator"] .gen-miai-bot-options-v407 small{font-size:12.5px;color:var(--ink)}
+#menuPanel[data-view="generator"] .gen-miai-bot-options-v407 i{font-style:normal;font-size:11.5px;color:var(--workspace-muted,#6b7577)}
+@media (max-width:700px){#menuPanel[data-view="generator"] .gen-miai-bot-options-v407{grid-template-columns:1fr}}
+#menuPanel[data-view="generator"] .gen-miai-bot-options-v407 label,#menuPanel[data-view="generator"] .gen-miai-bot-options-v407 label *{text-align:left;justify-content:flex-start}
+#menuPanel[data-view="generator"] .gen-miai-bot-options-v407 label{align-items:stretch}

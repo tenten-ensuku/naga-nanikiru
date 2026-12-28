@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" type="image/png" sizes="32x32" href="/naga-nanikiru/icons/favicon-32.png?v=406">
-  <link rel="apple-touch-icon" sizes="180x180" href="/naga-nanikiru/icons/apple-touch-icon-180.png?v=406">
-  <link rel="manifest" href="/naga-nanikiru/manifest.webmanifest?v=406">
+  <link rel="icon" type="image/png" sizes="32x32" href="/naga-nanikiru/icons/favicon-32.png?v=407">
+  <link rel="apple-touch-icon" sizes="180x180" href="/naga-nanikiru/icons/apple-touch-icon-180.png?v=407">
+  <link rel="manifest" href="/naga-nanikiru/manifest.webmanifest?v=407">
   <title>みん切る｜みんなの何切る問題集</title>
   <link rel="preload" as="image" href="assets/loading-screen-v243.png" fetchpriority="high">
   <meta name="description" content="みん切るは、NAGA URLから問題をつくり、解いて、仲間と共有できる麻雀学習アプリです。">
   <meta name="theme-color" content="#f3f6f7">
-  <script src="theme-v259.js?v=406"></script>
+  <script src="theme-v259.js?v=407"></script>
   <meta property="og:type" content="website">
   <meta property="og:title" content="みん切る｜みんなの何切る問題集">
   <meta property="og:description" content="みん切るは、NAGA URLから問題をつくり、解いて、仲間と共有できる麻雀学習アプリです。">
@@ -65,7 +65,7 @@
           } else if (source) file = "external";
         } catch { /* Source metadata may be unavailable. */ }
         const position = value => Number.isSafeInteger(Number(value)) && Number(value) > 0 ? Number(value) : 0;
-        return `確認コード：V406 / ${kind} / ${name} / ${file}:${position(line)}:${position(column)}`;
+        return `確認コード：V407 / ${kind} / ${name} / ${file}:${position(line)}:${position(column)}`;
       };
       const showStatus = () => {
         const status = document.getElementById("startupStatusV236");
@@ -109,8 +109,8 @@
       };
     })();
   </script>
-  <link rel="stylesheet" href="app.css?v=406">
-  <script defer src="theme-quick-v295.js?v=406"></script>
+  <link rel="stylesheet" href="app.css?v=407">
+  <script defer src="theme-quick-v295.js?v=407"></script>
 </head>
 <body class="auth-gate-open">
   <section class="startup-screen-v236" id="startupScreenV236" aria-label="みん切るを準備中">
@@ -236,7 +236,7 @@
       <div class="question-toolbar-v255" role="group" aria-label="問題の操作（狭い画面では横にスクロールできます）">
       <h1 id="questionPageTitle" aria-label="何切る？"><button class="question-step-v373" id="questionPrevV373" type="button" data-question-step="-1" aria-label="前の問題" title="前の問題">‹</button><span class="question-title-picker-v250" title="問題番号を選んで移動"><span id="questionTitleNumberV250" aria-hidden="true">問題</span><span class="question-title-chevron-v250" aria-hidden="true">▾</span><select id="questionSelect" aria-label="問題を選ぶ"></select></span><button class="question-step-v373" id="questionNextV373" type="button" data-question-step="1" aria-label="次の問題" title="次の問題">›</button><span id="questionTitleTypeV250">何切る？</span></h1>
       <label class="model-control" title="正誤判定に使うNAGAモデルを選びます"><span class="sr-only">正誤基準</span><select id="modelSelect" aria-label="正誤判定基準"></select></label>
-      <a class="source-link source-link-v406" id="nagaSourceLink" href="#" target="_blank" rel="noopener noreferrer" aria-label="NAGAの解析画面で開く" title="NAGAの解析画面（この局面）を別タブで開きます"><b class="source-badge-v406 is-naga" aria-hidden="true">NAGA</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6m0-6L10 14M10 5H5v14h14v-5"/></svg></a><a class="source-link source-link-v406" id="miaiSourceLinkV406" href="#" target="_blank" rel="noopener noreferrer" aria-label="MiAiの検討画面で開く" title="MiAiの検討画面をこの局の牌譜で開きます。「★あなた」とMiai Cを選んで「検討する」を押してください" hidden><b class="source-badge-v406 is-miai" aria-hidden="true">MiAi</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6m0-6L10 14M10 5H5v14h14v-5"/></svg></a>
+      <a class="source-link source-link-v406" id="nagaSourceLink" href="#" target="_blank" rel="noopener noreferrer" aria-label="NAGAの解析画面で開く" title="NAGAの解析画面（この局面）を別タブで開きます"><b class="source-badge-v406 is-naga" aria-hidden="true">NAGA</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6m0-6L10 14M10 5H5v14h14v-5"/></svg></a><a class="source-link source-link-v406" id="miaiSourceLinkV406" href="#" target="_blank" rel="noopener noreferrer" aria-label="MiAiの検討画面で開く" title="MiAiの検討画面をこの局の牌譜で開きます。「★あなた」とモデルを選んで「検討する」を押してください" hidden><b class="source-badge-v406 is-miai" aria-hidden="true">MiAi</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6m0-6L10 14M10 5H5v14h14v-5"/></svg></a>
       <button class="import-question-button" id="importQuestionButton" type="button" aria-label="別の問題集にインポート" title="この問題を、自分が問題を追加できる問題集へコピーします" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H4v14h3m1-9h12v13H8zM11 13h6m-6 4h4"/></svg><span>インポート</span></button>
       <button class="menu-button" id="menuButton" type="button" aria-label="問題一覧へ戻る" title="この本の問題一覧へ戻ります"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6-6 6 6 6M4 12h16"/></svg><span class="question-toolbar-label-full sr-only">問題一覧へ戻る</span><span class="question-toolbar-label-short" aria-hidden="true">戻る</span></button>
       <button class="next-button" id="nextQuestionButton" type="button" title="現在の出題順に従って次の問題へ進みます" hidden>次の問題へ</button>
@@ -466,45 +466,45 @@
   </dialog>
 
   <script src="runtime-config.js"></script>
-  <script src="supabase-sync-v48.js?v=406"></script>
-  <script src="drill-ux-v44.js?v=406"></script>
-  <script src="notifications-v314.js?v=406"></script>
-  <script src="navigation-v234.js?v=406"></script>
-  <script src="book-builder-v235.js?v=406"></script>
-  <script src="library-order-v215.js?v=406"></script>
-  <script src="content-dates-v246.js?v=406"></script>
-  <script src="question-header-v250.js?v=406"></script>
-  <script src="library-v214.js?v=406"></script>
-  <script src="collection-admin-v328.js?v=406"></script>
-  <script src="standard-reactions-v329.js?v=406"></script>
-  <script src="naga-generator-v44.js?v=406"></script>
-  <script src="comment-tools-v274.js?v=406"></script>
-  <script src="mobile-comments-v316.js?v=406"></script>
-  <script src="comment-selection-v321.js?v=406"></script>
-  <script src="comment-composer-v324.js?v=406"></script>
-  <script src="inline-comment-v322.js?v=406"></script>
-  <script src="naga-board-state-v248.js?v=406"></script>
-  <script src="naga-board-v248.js?v=406"></script>
-  <script src="call-choices-v346.js?v=406"></script>
-  <script src="reaction-search-v356.js?v=406"></script>
-  <script src="study-model-v351.js?v=406"></script>
-  <script src="answer-flow-v368.js?v=406"></script>
-  <script src="hand-tray-v379.js?v=406"></script>
-  <script src="naga-loss-v382.js?v=406"></script>
-  <script src="miai-v389.js?v=406"></script>
-  <script src="miai-view-v390.js?v=406"></script>
-  <script src="dora-sheen-v333.js?v=406"></script>
-  <script src="sound-v342.js?v=406"></script>
-  <script src="hand-mask-v237.js?v=406"></script>
-  <script src="menu-sections-v239.js?v=406"></script>
-  <script src="workspace-ui-v240.js?v=406"></script>
-  <script src="generation-confirm-v241.js?v=406"></script>
-  <script src="collection-deletion-v244.js?v=406"></script>
-  <script src="collection-managers-v290.js?v=406"></script>
+  <script src="supabase-sync-v48.js?v=407"></script>
+  <script src="drill-ux-v44.js?v=407"></script>
+  <script src="notifications-v314.js?v=407"></script>
+  <script src="navigation-v234.js?v=407"></script>
+  <script src="book-builder-v235.js?v=407"></script>
+  <script src="library-order-v215.js?v=407"></script>
+  <script src="content-dates-v246.js?v=407"></script>
+  <script src="question-header-v250.js?v=407"></script>
+  <script src="library-v214.js?v=407"></script>
+  <script src="collection-admin-v328.js?v=407"></script>
+  <script src="standard-reactions-v329.js?v=407"></script>
+  <script src="naga-generator-v44.js?v=407"></script>
+  <script src="comment-tools-v274.js?v=407"></script>
+  <script src="mobile-comments-v316.js?v=407"></script>
+  <script src="comment-selection-v321.js?v=407"></script>
+  <script src="comment-composer-v324.js?v=407"></script>
+  <script src="inline-comment-v322.js?v=407"></script>
+  <script src="naga-board-state-v248.js?v=407"></script>
+  <script src="naga-board-v248.js?v=407"></script>
+  <script src="call-choices-v346.js?v=407"></script>
+  <script src="reaction-search-v356.js?v=407"></script>
+  <script src="study-model-v351.js?v=407"></script>
+  <script src="answer-flow-v368.js?v=407"></script>
+  <script src="hand-tray-v379.js?v=407"></script>
+  <script src="naga-loss-v382.js?v=407"></script>
+  <script src="miai-v389.js?v=407"></script>
+  <script src="miai-view-v390.js?v=407"></script>
+  <script src="dora-sheen-v333.js?v=407"></script>
+  <script src="sound-v342.js?v=407"></script>
+  <script src="hand-mask-v237.js?v=407"></script>
+  <script src="menu-sections-v239.js?v=407"></script>
+  <script src="workspace-ui-v240.js?v=407"></script>
+  <script src="generation-confirm-v241.js?v=407"></script>
+  <script src="collection-deletion-v244.js?v=407"></script>
+  <script src="collection-managers-v290.js?v=407"></script>
   <script>
     const APP_ID = "naga-nanikiru";
     const APP_BASE_PATH = "/naga-nanikiru/";
-    const APP_VERSION = 406;
+    const APP_VERSION = 407;
     const storageKey = (name) => `${APP_ID}:${name}`;
     const DEFAULT_COLLECTION_SLUG = "906571ede3684fa9b3d3e10e";
     const SCENE = {
@@ -2205,6 +2205,7 @@
           detectionLevel: selectedGeneratorDetectionV300(),
           basis: selectedGeneratorBasisV403(),
           judgeModels: selectedGeneratorJudgesV405(),
+          miaiBot: selectedGeneratorMiaiBotV407().bot,
           modelNames: selectedGeneratorModelNamesV46(),
           customSettingsOpen: Boolean(document.getElementById("generatorCustomSettings")?.open)
         };
@@ -2656,6 +2657,7 @@
         // affect the owner / administrators, or change nothing visible, are listed here instead.
         const APP_UNANNOUNCED_RELEASES_V378 = Object.freeze([362, 364, 365, 367, 371, 372, 377, 378]);
         const APP_ANNOUNCEMENTS_V66 = [
+          {"version":407,"date":"2026-12-28","publishedAt":"2026-12-28T14:00:00.000Z","title":"MiAiの解析で、Miai A・B・Cを選べるようにしました","body":"問題を作るときのMiAi解析で、使うモデルを選べるようにしました。Miai Aはトップ狙い（1着重視の配分）、Miai Bはバランス（順位の差が均等な配分）、Miai Cはラス回避（天鳳の段位戦の配分）です。それぞれの説明も表示します。"},
           {"version":406,"date":"2026-12-28","publishedAt":"2026-12-28T12:00:00.000Z","title":"問題画面からMiAiの検討画面へ移動できます","body":"問題画面右上のNAGAへのリンクを、小さな「NAGA」ボタンにしました。MiAiで解析した問題には「MiAi」ボタンも出ます。押すとMiAiの検討画面がこの局の牌譜で開くので、プレイヤーで「★あなた」を選び「検討する」を押してください。"},
           {"version":405,"date":"2026-12-28","publishedAt":"2026-12-28T08:00:00.000Z","title":"まとめて抽出で、判定に使うAIを選べるようにしました","body":"半荘からまとめて抽出するとき、「判定に使うAI」で、判定に使うAIを選べるようにしました。たとえばウロボロスだけにすると、ウロボロスの第一推奨と違う打牌や、ウロボロスが悪手と判定した打牌だけを出題できます。"},
           {"version":404,"date":"2026-12-28","publishedAt":"2026-12-28T06:00:00.000Z","title":"まとめて抽出で、ミスの大きさから出題数を選べるようにしました","body":"半荘からまとめて抽出するとき、「AIと違う手すべて」「小さなミスまで」「悪手」「大きな悪手だけ」「大悪手だけ」の5段階から選べるようにしました。すべてのAIが、それぞれの悪手ライン（NAGAは0.6ptなど、Miai Cは0.2pt）以上の損と判定した打牌に絞れます。各ボタンに出題数が出るので、復習しやすい数を選べます。"},
@@ -7411,7 +7413,7 @@
           const lossGe = Number(type.bad_rule?.loss_ge), mult = Number(type.pt_mult) || 30;
           return Number.isFinite(lossGe) ? { name, line: Math.round(lossGe * mult * 100) / 100 } : null;
         }).filter(Boolean);
-        if (report?.miai) lines.push({ name: "Miai C", line: window.NagaGeneratorV44.MIAI_LOSS_LINE_PT });
+        if (report?.miai) lines.push({ name: report.miai.model || "Miai C", line: window.NagaGeneratorV44.MIAI_LOSS_LINE_PT });
         const judges = typeof document === "undefined" ? [] : selectedGeneratorJudgesV405();
         return judges.length ? lines.filter(item => judges.includes(item.name)) : lines;
       }
@@ -7424,7 +7426,7 @@
         if (!lines.length) return generatorReportV44 ? (judges.length ? "選んだAIには、この対局の損失データがありません。" : "この対局にはNAGAの損失データがありません。MiAiで解析すると、Miai Cの損失で絞れます。") : `NAGAは${formatPtV404(0.6 * step.times)}以上、Miai Cは${formatPtV404(0.2 * step.times)}以上の損と、すべてのAIが判定した打牌を出題します。`;
         const groups = new Map();
         lines.forEach(item => { const key = formatPtV404(item.line * step.times); groups.set(key, [...(groups.get(key) || []), item.name]); });
-        const naga = lines.some(item => item.name !== "Miai C");
+        const naga = lines.some(item => !window.MinkiruMiaiViewV390.isMiai(item.name));
         return `${[...groups].map(([pt, names]) => `${names.join("・")}は${pt}以上`).join("、")}の損と、${judges.length ? "選んだAIがすべて" : "すべてのAIが"}判定した打牌を出題します。${naga || judges.length ? "" : "（この対局にはNAGAの損失データがないため、Miai Cの損失で判定します）"}`;
       }
       function generatorLossLinesAvailableV404() {
@@ -7491,8 +7493,9 @@
 
       function generatorModelFilterMarkupV46(report = generatorReportV44, selectedNames = null) {
         const reported = generatorReportedModelNamesV46(report);
-        // V391: Miai C is always offered; choosing it turns on the MiAi analysis.
-        const names = reported.length && !reported.includes("Miai C") ? [...reported, "Miai C"] : reported;
+        // V391: Miai is always offered; choosing it turns on the MiAi analysis. V407: the chosen style.
+        const miaiName = selectedGeneratorMiaiBotV407().name;
+        const names = reported.length && !reported.some(name => window.MinkiruMiaiViewV390.isMiai(name)) ? [...reported, miaiName] : reported;
         const selected = preferredGeneratorModelV300(names, selectedNames || generatorFormDraftV157?.modelNames);
         const options = names.length
           ? names.map(name => `<label class="generator-model-option"><input type="radio" name="generatorModel" value="${escapeHtml(name)}"${selected === name ? " checked" : ""}><span>${escapeHtml(name)}</span></label>`).join("")
@@ -7531,7 +7534,7 @@
         const sceneMode = generatorModeV46 === "scene";
         const unavailable = window.NAGA_RUNTIME_CONFIG?.backend === "cloudflare" && !window.NAGA_RUNTIME_CONFIG?.heavyOperationsEnabled;
         const destinationMarkup = renderGeneratorDestinationV130();
-        const builder = `${generatorProgressMarkupV159()}<div class="generator-setup">${unavailable ? "" : destinationMarkup}<form class="generator-form generator-form-v46" id="generatorForm"><section class="gen-step-v396"><h4 class="gen-step-title-v396"><b>1</b>対局を選ぶ</h4><label class="generator-url-field">NAGA URL<input id="generatorUrl" type="url" required inputmode="url" autocomplete="off" placeholder="https://naga.dmv.nico/htmls/..."></label><label id="generatorSeatLabel">対象プレイヤー<select id="generatorSeat">${generatorSeatOptionsV46()}</select></label></section><section class="gen-step-v396"><h4 class="gen-step-title-v396"><b>2</b>作成する問題</h4><fieldset class="generator-mode-field"><legend class="visually-hidden">作成する問題</legend><label><input type="radio" name="generatorMode" value="scene"${sceneMode ? " checked" : ""}> この局面から1問</label><label><input type="radio" name="generatorMode" value="match"${sceneMode ? "" : " checked"}> 半荘からまとめて抽出</label></fieldset></section><section class="gen-step-v396 gen-miai-v396" id="generatorMiaiPanelV396"><h4 class="gen-step-title-v396"><b>3</b>MiAiでも解析する<small>任意</small></h4><p class="gen-hint-v396">押すと、作る人のブラウザでMiAi（Miai C）が解析します。Miai Cの推奨も比べられ、「全AI不一致」にもMiai Cが加わります。「この局面から1問」は数秒、半荘は1〜2分（初回だけモデル約50MBを読み込みます）。</p><div class="gen-miai-row-v396"><button class="generator-button secondary" type="button" id="generatorMiaiButtonV396">MiAiで解析する</button><span class="gen-miai-state-v396" id="generatorMiaiStateV396">まだ解析していません</span></div><div class="gen-miai-progress-v396" id="generatorMiaiProgressV396" hidden><div class="gen-miai-bar-v396" role="progressbar" aria-label="MiAiの解析の進み具合" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-miai-bar-v396></span></div><p data-miai-label-v396></p></div><small class="gen-credit-v396">解析AI：<a href="https://riichi.miai.moe/" target="_blank" rel="noopener">Miai Mahjong</a> by nanomena（<a href="/miai/2613/NOTICE.html" target="_blank" rel="noopener">ライセンス</a>）</small></section><section class="gen-step-v396 generator-custom-settings" id="generatorCustomSettings"${sceneMode ? " hidden" : ""}><h4 class="gen-step-title-v396"><b>4</b>抽出条件</h4>${generatorBasisMarkupV403()}${generatorDetectionMarkupV300()}${generatorModelFilterMarkupV46()}<p class="generator-settings-note">副露・リーチの不一致は、どの打牌検出でも抽出します。鳴く牌の組み合わせの違いも含みます。</p></section><button class="generator-button" type="submit"${unavailable ? ' disabled title="NAGA解析は準備中です"' : ""}>${sceneMode ? "1問を生成" : "候補を抽出"}</button></form></div><div class="generator-status" id="generatorStatus" aria-live="polite"></div><div class="generator-results" id="generatorResults">${renderGeneratorCandidatesV44()}</div>`;
+        const builder = `${generatorProgressMarkupV159()}<div class="generator-setup">${unavailable ? "" : destinationMarkup}<form class="generator-form generator-form-v46" id="generatorForm"><section class="gen-step-v396"><h4 class="gen-step-title-v396"><b>1</b>対局を選ぶ</h4><label class="generator-url-field">NAGA URL<input id="generatorUrl" type="url" required inputmode="url" autocomplete="off" placeholder="https://naga.dmv.nico/htmls/..."></label><label id="generatorSeatLabel">対象プレイヤー<select id="generatorSeat">${generatorSeatOptionsV46()}</select></label></section><section class="gen-step-v396"><h4 class="gen-step-title-v396"><b>2</b>作成する問題</h4><fieldset class="generator-mode-field"><legend class="visually-hidden">作成する問題</legend><label><input type="radio" name="generatorMode" value="scene"${sceneMode ? " checked" : ""}> この局面から1問</label><label><input type="radio" name="generatorMode" value="match"${sceneMode ? "" : " checked"}> 半荘からまとめて抽出</label></fieldset></section><section class="gen-step-v396 gen-miai-v396" id="generatorMiaiPanelV396"><h4 class="gen-step-title-v396"><b>3</b>MiAiでも解析する<small>任意</small></h4><p class="gen-hint-v396">押すと、作る人のブラウザでMiAiが解析します。MiAiの推奨も比べられ、「全AI不一致」にもMiAiが加わります。「この局面から1問」は数秒、半荘は1〜2分（初回だけモデル約50MBを読み込みます）。</p>${generatorMiaiBotMarkupV407()}<div class="gen-miai-row-v396"><button class="generator-button secondary" type="button" id="generatorMiaiButtonV396">MiAiで解析する</button><span class="gen-miai-state-v396" id="generatorMiaiStateV396">まだ解析していません</span></div><div class="gen-miai-progress-v396" id="generatorMiaiProgressV396" hidden><div class="gen-miai-bar-v396" role="progressbar" aria-label="MiAiの解析の進み具合" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-miai-bar-v396></span></div><p data-miai-label-v396></p></div><small class="gen-credit-v396">解析AI：<a href="https://riichi.miai.moe/" target="_blank" rel="noopener">Miai Mahjong</a> by nanomena（<a href="/miai/2613/NOTICE.html" target="_blank" rel="noopener">ライセンス</a>）</small></section><section class="gen-step-v396 generator-custom-settings" id="generatorCustomSettings"${sceneMode ? " hidden" : ""}><h4 class="gen-step-title-v396"><b>4</b>抽出条件</h4>${generatorBasisMarkupV403()}${generatorDetectionMarkupV300()}${generatorModelFilterMarkupV46()}<p class="generator-settings-note">副露・リーチの不一致は、どの打牌検出でも抽出します。鳴く牌の組み合わせの違いも含みます。</p></section><button class="generator-button" type="submit"${unavailable ? ' disabled title="NAGA解析は準備中です"' : ""}>${sceneMode ? "1問を生成" : "候補を抽出"}</button></form></div><div class="generator-status" id="generatorStatus" aria-live="polite"></div><div class="generator-results" id="generatorResults">${renderGeneratorCandidatesV44()}</div>`;
         const content = unavailable
           ? `<div class="create-import-entry-v240"><button type="button" data-menu-jump="collections">本棚から問題を選ぶ</button></div><details class="generator-destination-disclosure-v240"${generatorEntryV234 === "book" ? " open" : ""}><summary>保存先の収録数を確認する</summary>${destinationMarkup}</details><details class="generator-unavailable-v240"><summary>NAGA URLから追加<span class="workspace-status-v240">準備中</span></summary><p>新規解析・画像アップロード・大量取込は準備中です。入力フォームは確認用の表示で、まだ使用できません。</p><fieldset class="generator-locked-v240" disabled aria-label="準備中のNAGA問題生成">${builder}</fieldset></details>`
           : builder;
@@ -8545,7 +8548,7 @@
       }
 
       function bindGeneratorModelControlsV46() {
-        document.querySelectorAll('#generatorModelFilter input, input[name="generatorDetection"], input[name="generatorBasis"], input[name="generatorJudge"]').forEach(input => {
+        document.querySelectorAll('#generatorModelFilter input, input[name="generatorDetection"], input[name="generatorBasis"], input[name="generatorJudge"], input[name="generatorMiaiBot"]').forEach(input => {
           input.onchange = () => {
             if (input.name === "generatorJudge" && !document.querySelector('input[name="generatorJudge"]:checked')) {
               input.checked = true;
@@ -8558,7 +8561,21 @@
               if (detection) detection.outerHTML = generatorDetectionMarkupV300();
               bindGeneratorModelControlsV46();
             }
-            if (selectedGeneratorModelNamesV46()[0] === "Miai C" && !generatorReportV44?.miai) {
+            if (input.name === "generatorMiaiBot") {
+              // The not-yet-analysed MiAi choice among the reference models follows the style.
+              const name = selectedGeneratorMiaiBotV407().name;
+              document.querySelectorAll('input[name="generatorModel"]').forEach(option => {
+                if (!window.MinkiruMiaiViewV390.isMiai(option.value)) return;
+                option.value = name;
+                const label = option.nextElementSibling;
+                if (label) label.textContent = name;
+              });
+              persistGeneratorFormDraftV157();
+              if (generatorReportV44?.miai) void runMiaiAnalysisV396();
+              else syncMiaiStateV396();
+              return;
+            }
+            if (window.MinkiruMiaiViewV390.isMiai(selectedGeneratorModelNamesV46()[0]) && !generatorReportV44?.miai) {
               persistGeneratorFormDraftV157();
               void runMiaiAnalysisV396();
               return;
@@ -8583,13 +8600,30 @@
       // player_info.name so the viewpoint can be chosen before extraction; the
       // extraction then reuses the same report instead of requesting it again.
       let generatorReportCacheV388 = null;
+      // V407: which Miai style analyses. All three share one model; only the
+      // reward (rank points) it was trained to maximise differs.
+      const GENERATOR_MIAI_BOTS_V407 = [
+        { bot: "A", name: "Miai A", label: "トップ狙い", ratio: "3：1：1", text: "1着の価値が大きい配分を想定。Mリーグの順位点より、さらに1着を重く見ます。" },
+        { bot: "B", name: "Miai B", label: "バランス", ratio: "1：1：1", text: "順位の差が均等な配分を想定。雀魂の玉の間の順位点に近い形です。" },
+        { bot: "C", name: "Miai C", label: "ラス回避", ratio: "1：1：3", text: "ラスを強く避ける配分を想定。天鳳の鳳凰卓・七段の段位pt（+90／+45／0／−135）で期待ptが最大になるよう学習しています。" }
+      ];
+      function selectedGeneratorMiaiBotV407() {
+        const value = (typeof document !== "undefined" && document.querySelector('input[name="generatorMiaiBot"]:checked')?.value) || generatorFormDraftV157?.miaiBot || "C";
+        return GENERATOR_MIAI_BOTS_V407.find(item => item.bot === value) || GENERATOR_MIAI_BOTS_V407[2];
+      }
+      function generatorMiaiBotMarkupV407() {
+        const chosen = selectedGeneratorMiaiBotV407().bot;
+        return `<fieldset class="gen-miai-bots-v407"><legend>解析に使うモデル</legend><div class="gen-miai-bot-options-v407">${GENERATOR_MIAI_BOTS_V407.map(item => `<label><input type="radio" name="generatorMiaiBot" value="${item.bot}"${item.bot === chosen ? " checked" : ""}><span><b>${item.name}</b><em>${item.label}</em></span><small>${item.text}</small><i>順位の差の重み（1着と2着：2着と3着：3着と4着）＝${item.ratio}</i></label>`).join("")}</div><p class="gen-hint-v396">迷ったらMiai C（ラス回避）。天鳳・雀魂の段位戦向けです。モデルを変えると、解析をやり直します。</p></fieldset>`;
+      }
+
       // V389: optional Miai C analysis, run in this browser and cached per report and seat.
       let generatorMiaiV389 = false;
       const generatorMiaiCacheV389 = new Map();
       async function withMiaiV389(report, spec, seat, kyoku, force = false) {
-        generatorMiaiV389 = generatorMiaiV389 || force || selectedGeneratorModelNamesV46()[0] === "Miai C";
+        generatorMiaiV389 = generatorMiaiV389 || force || window.MinkiruMiaiViewV390.isMiai(selectedGeneratorModelNamesV46()[0]);
         if (!generatorMiaiV389) return { report, note: "" };
-        const key = `${spec.reportId}:${seat}`;
+        const bot = selectedGeneratorMiaiBotV407();
+        const key = `${spec.reportId}:${seat}:${bot.bot}`;
         const cached = generatorMiaiCacheV389.get(key);
         if (cached && (cached.kyoku == null || cached.kyoku === kyoku)) { syncMiaiStateV396(); return { report: cached.report, note: "" }; }
         const button = document.getElementById("generatorMiaiButtonV396");
@@ -8600,6 +8634,7 @@
         try {
           const augmented = await window.MinkiruMiaiV389.analyze(report, seat, {
             kyoku: Number.isInteger(kyoku) ? kyoku : null,
+            bot: bot.bot,
             onProgress: showMiaiProgressV396
           });
           generatorMiaiCacheV389.set(key, { kyoku: Number.isInteger(kyoku) ? kyoku : null, report: augmented });
@@ -8664,7 +8699,7 @@
           const spec = window.NagaGeneratorV44.parseNagaUrl(document.getElementById("generatorUrl")?.value.trim() || "");
           const seatValue = document.getElementById("generatorSeat")?.value;
           const seat = seatValue !== "" && seatValue != null && seatValue !== "auto" ? Number(seatValue) : spec.tw;
-          return Number.isInteger(seat) ? { spec, seat, key: `${spec.reportId}:${seat}` } : { spec, seat: null, key: null };
+          return Number.isInteger(seat) ? { spec, seat, key: `${spec.reportId}:${seat}:${selectedGeneratorMiaiBotV407().bot}` } : { spec, seat: null, key: null };
         } catch { return null; }
       }
       function syncMiaiStateV396() {
@@ -8672,8 +8707,9 @@
         const done = current?.key && generatorMiaiCacheV389.has(current.key);
         const button = document.getElementById("generatorMiaiButtonV396");
         if (button) button.textContent = done ? "MiAiで解析済み ✓" : "MiAiで解析する";
-        if (done) setMiaiStateV396("Miai Cが使えます", "is-done");
-        else setMiaiStateV396(selectedGeneratorModelNamesV46()[0] === "Miai C" ? "抽出するときに解析します" : "まだ解析していません");
+        const miaiName = selectedGeneratorMiaiBotV407().name;
+        if (done) setMiaiStateV396(`${miaiName}が使えます`, "is-done");
+        else setMiaiStateV396(window.MinkiruMiaiViewV390.isMiai(selectedGeneratorModelNamesV46()[0]) ? "抽出するときに解析します" : "まだ解析していません");
       }
       async function runMiaiAnalysisV396() {
         const input = document.getElementById("generatorUrl")?.value.trim() || "";
@@ -8682,7 +8718,6 @@
         if (!Number.isInteger(current.seat)) { setGeneratorStatusV44("先に対象プレイヤーを選んでください。", true); return; }
         const mode = generatorModeV46;
         if (mode === "scene" && !Number.isInteger(current.spec.ts)) { setGeneratorStatusV44("「この局面から1問」では、局面のURL（tsとtvを含むもの）が必要です。", true); return; }
-        if (generatorMiaiCacheV389.has(current.key)) { syncMiaiStateV396(); return; }
         try {
           const fetched = await fetchGeneratorReportV388(current.spec, input, mode, current.seat);
           const { report, note } = await withMiaiV389(fetched.report, current.spec, current.seat, mode === "scene" ? current.spec.ts : null, true);
@@ -8692,9 +8727,9 @@
             generatorReportV44 = report;
             renderGeneratorModelFiltersV46(report);
             refreshGeneratorCandidatesV46();
-            setGeneratorStatusV44(`MiAiの解析が終わり、Miai Cも含めて${generatorCandidatesV44.length}件の候補に更新しました。`);
+            setGeneratorStatusV44(`MiAiの解析が終わり、${report.miai?.model || "Miai"}も含めて${generatorCandidatesV44.length}件の候補に更新しました。`);
           } else {
-            setGeneratorStatusV44(`MiAiの解析が終わりました。「${mode === "scene" ? "1問を生成" : "候補を抽出"}」を押すと、Miai Cも使って作成します。`);
+            setGeneratorStatusV44(`MiAiの解析が終わりました。「${mode === "scene" ? "1問を生成" : "候補を抽出"}」を押すと、${report.miai?.model || "Miai"}も使って作成します。`);
           }
         } catch (error) {
           setGeneratorStatusV44(error?.message || "MiAiの解析を始められませんでした。", true);
