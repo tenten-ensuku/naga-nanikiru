@@ -193,7 +193,10 @@
     try { kyoku = JSON.parse(log.kyoku); } catch { return ""; }
     const relative = ["★あなた", "下家", "対面", "上家"];
     const name = Array.from({ length: 4 }, (_unused, seat) => relative[(seat - log.seat + 4) % 4]);
-    const game = { title: ["みん切る", ""], name, rule: { disp: log.hanchan === false ? "般東喰赤" : "般南喰赤", aka: 1 }, log: [kyoku] };
+    // V412: NAGA's custom_haihu entry is already a one-kyoku log ([[round, scores, ...]]);
+    // wrapping it again made Miai reject it as an unreadable record.
+    const entries = Array.isArray(kyoku?.[0]?.[0]) ? kyoku : [kyoku];
+    const game = { title: ["みん切る", ""], name, rule: { disp: log.hanchan === false ? "般東喰赤" : "般南喰赤", aka: 1 }, log: entries };
     return `https://riichi.miai.moe/?url=${encodeURIComponent(JSON.stringify(game))}`;
   }
 

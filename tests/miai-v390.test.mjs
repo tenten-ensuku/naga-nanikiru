@@ -439,3 +439,16 @@ test('V411 a zero loss is shown as 0 in the NAGA model list and the Miai list', 
   const miai = view.markup({ decisionType: 'discard', miai: { ev: 0, actions: [{ type: 'dahai', pai: '4p', prob: 90, loss: 0 }, { type: 'dahai', pai: '1m', prob: 10, loss: 0.8 }] } }, { choice: { tile: 'man1' } });
   assert.match(miai, /0\.0pt/);
 });
+
+test('V412 the Miai link passes NAGA\'s one-kyoku log as the log list, not wrapped again', async () => {
+  const context = { window: {} }; context.globalThis = context; vm.createContext(context);
+  vm.runInContext(await readFile(new URL('../public/miai-view-v390.js', import.meta.url), 'utf8'), context);
+  const view = context.MinkiruMiaiViewV390;
+  const entry = [[0, 0, 0], [25000, 25000, 25000, 25000], [46], [], [11], [], [], [12], [], [], [13], [], [], [14], [], [], ['流局']];
+  const game = url => JSON.parse(decodeURIComponent(url.split('?url=')[1]));
+  const wrapped = game(view.reviewUrl({ miai: { log: { kyoku: JSON.stringify([entry]), seat: 0 } } }));
+  assert.equal(wrapped.log.length, 1);
+  assert.deepEqual(wrapped.log[0][0], [0, 0, 0]);
+  const bare = game(view.reviewUrl({ miai: { log: { kyoku: JSON.stringify(entry), seat: 0 } } }));
+  assert.deepEqual(bare.log[0][0], [0, 0, 0]);
+});
