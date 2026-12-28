@@ -174,5 +174,19 @@
     return isMiai(question?.models?.[modelIndex]) ? markup(question, options) : modelMarkup(question, modelIndex, options);
   }
 
-  root.MinkiruMiaiViewV390 = Object.freeze({ modelMarkup, basisMarkup, MODEL_NAME, has, isMiai, miaiIndex, barIndices, barModels, recommendation, matches, find, callCode, tilesOf, verbOf, markup, discardShares, tileGauge });
+  // V406: Miai's own viewer opens a log passed as ?url= (a tenhou URL or JSON).
+  // Only this kyoku is sent, with seat labels instead of player names; the
+  // learner then picks the "★あなた" seat and Miai C and presses 検討する there.
+  function reviewUrl(question) {
+    const log = question?.miai?.log;
+    if (!log || typeof log.kyoku !== "string" || !Number.isInteger(log.seat)) return "";
+    let kyoku;
+    try { kyoku = JSON.parse(log.kyoku); } catch { return ""; }
+    const relative = ["★あなた", "下家", "対面", "上家"];
+    const name = Array.from({ length: 4 }, (_unused, seat) => relative[(seat - log.seat + 4) % 4]);
+    const game = { title: ["みん切る", ""], name, rule: { disp: log.hanchan === false ? "般東喰赤" : "般南喰赤", aka: 1 }, log: [kyoku] };
+    return `https://riichi.miai.moe/?url=${encodeURIComponent(JSON.stringify(game))}`;
+  }
+
+  root.MinkiruMiaiViewV390 = Object.freeze({ reviewUrl, modelMarkup, basisMarkup, MODEL_NAME, has, isMiai, miaiIndex, barIndices, barModels, recommendation, matches, find, callCode, tilesOf, verbOf, markup, discardShares, tileGauge });
 })(typeof globalThis !== "undefined" ? globalThis : this);

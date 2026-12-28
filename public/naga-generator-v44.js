@@ -1172,6 +1172,11 @@
     var index = report && report.miai && report.miai.index;
     if (!view || !Array.isArray(view.actions) || !Number.isInteger(index)) return;
     candidate.miai = { model: report.miai.model || "Miai C", index: index, ev: view.ev == null ? null : Number(view.ev), actions: JSON.parse(JSON.stringify(view.actions)) };
+    // V406: this kyoku's tenhou-format log, so the answer screen can open it in Miai's own viewer.
+    var kyoku = Array.isArray(report.custom_haihu) ? report.custom_haihu[candidate.ts] : null;
+    if (typeof kyoku === "string" && kyoku.length < 20000) {
+      candidate.miai.log = { kyoku: kyoku, seat: candidate.tw, hanchan: !(report.report_info && report.report_info.hanchan === false) };
+    }
   }
 
   function callCandidate(report, spec, entries, action, message, huro, kan) {

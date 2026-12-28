@@ -11784,3 +11784,9 @@ html[data-theme] .next-float-v368 {
 #menuPanel[data-view="generator"] .gen-judges-options-v405 label{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel-2);color:var(--ink);font-size:14px;font-weight:700;cursor:pointer}
 #menuPanel[data-view="generator"] .gen-judges-options-v405 label:has(:checked){border-color:var(--workspace-gold);background:color-mix(in srgb,var(--workspace-gold) 12%,transparent)}
 #menuPanel[data-view="generator"] .gen-judges-options-v405 input{width:16px;height:16px;margin:0;accent-color:var(--workspace-gold)}
+/* V406: compact NAGA / MiAi links in the question toolbar. */
+.source-link.source-link-v406{gap:3px;padding:3px 6px}
+.source-link.source-link-v406 svg{width:12px;height:12px}
+.source-badge-v406{display:inline-block;padding:1px 5px;border-radius:4px;font-size:11px;font-weight:900;letter-spacing:.04em;line-height:1.4}
+.source-badge-v406.is-naga{background:#1d3f8f;color:#fff}
+.source-badge-v406.is-miai{background:#7cbf3b;color:#12300a}

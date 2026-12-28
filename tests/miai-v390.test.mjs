@@ -331,3 +331,24 @@ test('V405 the loss steps can be judged by chosen AIs only (e.g. only ウロボ�
   assert.match(html, /judgeModels: selectedGeneratorBasisV403\(\) === "raw" \? \[\] : selectedGeneratorJudgesV405\(\),/);
   assert.match(html, /判定に使うAIは1つ以上選んでください。/);
 });
+
+test('V406 Miai questions carry their kyoku log and open in Miai\'s viewer with seat labels', async () => {
+  const report = JSON.parse(await readFile(new URL('../output/miai-v389/augmented-v390-seat2.json', import.meta.url), 'utf8').catch(() => 'null'));
+  const context = { window: {} }; context.globalThis = context; vm.createContext(context);
+  vm.runInContext(await readFile(new URL('../public/miai-view-v390.js', import.meta.url), 'utf8'), context);
+  const view = context.MinkiruMiaiViewV390 || context.window.MinkiruMiaiViewV390;
+  assert.equal(view.reviewUrl({ miai: { actions: [] } }), '');
+  const url = view.reviewUrl({ miai: { log: { kyoku: '[[0,0,0],[25000,25000,25000,25000]]', seat: 2, hanchan: true } } });
+  const game = JSON.parse(decodeURIComponent(url.split('?url=')[1]));
+  assert.ok(url.startsWith('https://riichi.miai.moe/?url='));
+  assert.deepEqual(game.name, ['対面', '上家', '★あなた', '下家']);
+  assert.equal(game.rule.disp, '般南喰赤');
+  if (report) {
+    const candidate = generator.extractBadMoves(report, 2, { reportId: 'fixture', detectionLevel: 'unanimous' }).find(c => c.miai);
+    assert.equal(candidate.miai.log.kyoku, report.custom_haihu[candidate.ts]);
+    assert.equal(candidate.miai.log.seat, 2);
+  }
+  const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
+  assert.match(html, /id="miaiSourceLinkV406"[^>]*hidden>/);
+  assert.match(html, /<b class="source-badge-v406 is-naga" aria-hidden="true">NAGA<\/b>/);
+});

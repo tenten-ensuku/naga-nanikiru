@@ -32,7 +32,7 @@ test("wires v65 learning UX, generator, Supabase bridge, metadata, and social im
     readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
     access(new URL("../public/og-v266.png", import.meta.url)),
   ]);
-  assert.match(index, /const APP_VERSION = 405/);
+  assert.match(index, /const APP_VERSION = 406/);
   assert.match(index, /function menuRangeStepV120\(\)[\s\S]*?return MENU_RANGE_STEP_V137/);
   assert.match(index, /id="collectionDirectorySelect"/);
   assert.doesNotMatch(index, /class="collection-directory-item/);
@@ -52,7 +52,7 @@ test("wires v65 learning UX, generator, Supabase bridge, metadata, and social im
   assert.match(index, /const typeMetadata = questionTypeV44\(question\);/);
   assert.doesNotMatch(index, /questionTypeV44\(question\), isSharedQuestionV47\(question\) \? "共有"/);
   assert.doesNotMatch(index, /id="sceneProblemTitle"/);
-  assert.match(index, /class="question-toolbar-v255"[\s\S]*?id="nagaSourceLink"[^>]*aria-label="局面NAGAURLに移動"[^>]*><svg[\s\S]*?<span>NAGA URL<\/span>/);
+  assert.match(index, /class="question-toolbar-v255"[\s\S]*?id="nagaSourceLink"[^>]*aria-label="NAGAの解析画面で開く"[^>]*><b class="source-badge-v406 is-naga"[^>]*>NAGA<\/b><svg/);
   assert.doesNotMatch(index, /<div class="source-url">.*元画面：.*<\/div>/);
   assert.doesNotMatch(index, /<div class="source-url">.*report_viewer\.html.*<\/div>/);
   assert.match(index, /supabase-sync-v48\.js/);

@@ -58,7 +58,7 @@ test('render updates the title safely without requests or additional controls',(
 test('V255 retains accessible return destinations while showing only the compact return label',()=>{
   assert.match(html,/back\.querySelector\("\.question-toolbar-label-short"\)\.textContent = "戻る"/);
   assert.match(html,/back\.setAttribute\("aria-label", originLabel\)/);
-  assert.match(html,/rel="noopener noreferrer" aria-label="局面NAGAURLに移動"/);
+  assert.match(html,/rel="noopener noreferrer" aria-label="NAGAの解析画面で開く"/);
 });
 
 test('responsive styles preserve touch targets, permission-hidden actions and readable picker options',()=>{
@@ -69,6 +69,6 @@ test('responsive styles preserve touch targets, permission-hidden actions and re
   assert.match(css,/overflow-x: auto/);assert.match(css,/flex-wrap: nowrap/);
   assert.match(css,/@media \(max-width: 800px\)/);
   assert.doesNotMatch(css,/\.(hand|tile|scene|answer|riichi)[-\w]*\s*\{/);
-  assert.match(html,/question-header-v250\.js\?v=405/);
-  assert.match(html,/app\.css\?v=405/);
+  assert.match(html,/question-header-v250\.js\?v=406/);
+  assert.match(html,/app\.css\?v=406/);
 });
