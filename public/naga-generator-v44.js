@@ -1375,9 +1375,14 @@
       throw new RangeError("maxCandidates must be an integer between 1 and 500");
     }
 
+    // V403: the bad-move basis for the 多/並/少 levels: NAGA's loss basis by default, or the classic raw gap.
+    var basis = settings.basis == null ? "loss" : String(settings.basis);
+    if (basis !== "loss" && basis !== "raw") throw new TypeError("basis must be loss or raw");
+
     return {
       reportId: reportId,
       detectionLevel: detectionLevel,
+      basis: basis,
       thresholdPercent: threshold,
       decisionType: decisionType,
       modelMode: modelMode,
@@ -1433,7 +1438,7 @@
     return gap >= 0.5 ? 2 : gap >= 0.2 ? 1 : 0;
   }
 
-  function matchesNagaDetection(report, candidate, modelIndex, level) {
+  function matchesNagaDetection(report, candidate, modelIndex, level, basis) {
     if (candidate.decisionType !== "discard" || candidate.reached) return false;
     // V394: "unanimous" keeps a discard only when it differs from the first
     // choice of every model that has a recommendation (NAGA models and Miai C).
@@ -1453,7 +1458,11 @@
     var actualIndex = tileIndex(message && message.real_dahai);
     var recommendedIndex = tileIndex(message && Array.isArray(message.pred_dahai) ? message.pred_dahai[modelIndex] : null);
     if (actualIndex == null || recommendedIndex == null || actualIndex === recommendedIndex) return false;
-    // V387: extraction uses the classic raw recommendation again; the loss level stays available.
+    // V403: the loss basis decides when the model has a loss evaluation (default); "raw" keeps the classic gap.
+    if (basis !== "raw") {
+      var lossLevel = lossDetectionLevelV383(report, entry, modelIndex);
+      if (lossLevel != null) return lossLevel >= ({ all: 0, many: 1, normal: 2, few: 3 })[level];
+    }
     var row = discardRowsV349(entry)[modelIndex];
     if (!Array.isArray(row) || row[actualIndex] == null || row[recommendedIndex] == null) return false;
     var actual = Number(row[actualIndex]);
@@ -1533,7 +1542,7 @@
         var probabilities = candidateProbabilityValues(candidate);
         var badModelIndices = Array.isArray(probabilities)
           ? consideredModelIndices.filter(function (modelIndex) {
-            if (settings.detectionLevel) return matchesNagaDetection(report, candidate, modelIndex, settings.detectionLevel);
+            if (settings.detectionLevel) return matchesNagaDetection(report, candidate, modelIndex, settings.detectionLevel, settings.basis);
             var value = probabilities[modelIndex];
             return Number.isFinite(Number(value)) && Number(value) <= settings.thresholdPercent;
           })
@@ -1555,6 +1564,7 @@
           : [];
         candidate.isBadMove = true;
         candidate.detectionLevel = settings.detectionLevel;
+        candidate.detectionBasis = settings.basis;
         candidate.badMoveThresholdPercent = settings.thresholdPercent;
         candidate.badMoveModelMode = settings.modelMode;
         candidate.badMoveSelectedModels = consideredModelIndices.map(function (modelIndex) {

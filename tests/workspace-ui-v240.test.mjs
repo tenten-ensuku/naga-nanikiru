@@ -37,11 +37,12 @@ function generator(unavailable, mode = 'scene') {
     generatorSeatOptionsV46:()=>'<option value="auto">URLのtwを使用</option>',generatorModelFilterMarkupV46:()=>'<div id="generatorModelFilter"></div>',renderGeneratorCandidatesV44:()=>''});
   vm.runInContext(html.match(/const GENERATOR_DETECTION_V300 = \{[\s\S]*?\n      \};/)[0],context);
   context.generatorFormDraftV157=null;
-  vm.runInContext(source('generatorDetectionMarkupV300')+'\n'+source('renderGeneratorViewV44'),context); return context.renderGeneratorViewV44();
+  vm.runInContext(html.match(/const GENERATOR_BASIS_V403 = \{[\s\S]*?\n      \};/)[0],context);
+  vm.runInContext(source('generatorBasisMarkupV403')+'\n'+source('generatorDetectionMarkupV300')+'\n'+source('renderGeneratorViewV44'),context); return context.renderGeneratorViewV44();
 }
 test('V240 adds only a local presentation layer and preserves approved assets',()=>{
-  assert.match(html,/const APP_VERSION = 402;/);
-  assert.match(html,/app\.css\?v=402/); assert.match(html,/workspace-ui-v240\.js\?v=402/);
+  assert.match(html,/const APP_VERSION = 403;/);
+  assert.match(html,/app\.css\?v=403/); assert.match(html,/workspace-ui-v240\.js\?v=403/);
   assert.doesNotMatch(js,/fetch\(|XMLHttpRequest|localStorage|sessionStorage|innerHTML|NagaSupabase/);
   assert.doesNotMatch(css,/@import|@font-face|https?:|\.scene-frame|\.hand-mask|\.riichi|learning-header-progress-track/);
   assert.match(css,/var\(--menu-serif-v238\)/); assert.match(css,/var\(--menu-sans-v238\)/);

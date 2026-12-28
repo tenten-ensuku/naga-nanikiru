@@ -281,9 +281,12 @@ test('V399 dora in other players\' melds shine too, while river tiles stay plain
   assert.match(source, /\$\{v\.riichi\?sideways\(v\.tile,x,y\):face\(v\.tile,x,y\)\}/);
 });
 
-test('V400 generator preview bars always show the raw recommendation, matching the card', async () => {
+test('V403 the extraction conditions choose the bad-move basis, loss by default', async () => {
   const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
-  assert.match(html, /probabilities: window\.MinkiruNagaLossV382\.barProbabilities\(candidate, "raw"\)/);
+  assert.match(html, /<legend>悪手の基準<\/legend>/);
+  assert.match(html, /\$\{generatorBasisMarkupV403\(\)\}\$\{generatorDetectionMarkupV300\(\)\}/);
+  assert.match(html, /basis: selectedGeneratorBasisV403\(\),\n          modelNames: selectedGeneratorModelNamesV46\(\)\n        \};/);
+  assert.match(html, /barProbabilities\(candidate, candidate\.detectionBasis === "raw" \? "raw" : "adj"\)/);
 });
 
 test('V401 the answer board shows the Miai gauge whenever the question has Miai data', async () => {

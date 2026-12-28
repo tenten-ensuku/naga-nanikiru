@@ -11750,3 +11750,14 @@ html[data-theme] .next-float-v368 {
 #menuPanel[data-view="generator"] .generator-custom-settings.gen-step-v396>*{margin:0!important}
 #menuPanel[data-view="generator"] .generator-custom-settings.gen-step-v396 legend{padding:0 0 8px;color:var(--workspace-text,inherit);font-size:14px;font-weight:800}
 #menuPanel[data-view="generator"] .generator-custom-settings.gen-step-v396 .generator-model-empty,#menuPanel[data-view="generator"] .generator-custom-settings.gen-step-v396 .generator-settings-note{color:var(--workspace-muted,#6b7577);font-size:12px!important;line-height:1.6}
+/* V403: the bad-move basis (損失基準 / 従来) above the detection levels. */
+#menuPanel[data-view="generator"] .generator-basis-v403{min-width:0;margin:0;padding:0;border:0}
+#menuPanel[data-view="generator"] .generator-basis-v403 legend{padding:0 0 8px;color:var(--workspace-text,inherit);font-size:14px;font-weight:800}
+#menuPanel[data-view="generator"] .generator-basis-options-v403{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#menuPanel[data-view="generator"] .generator-basis-options-v403 label{position:relative;display:flex;align-items:baseline;justify-content:center;gap:8px;min-height:48px;padding:8px 4px;border:1px solid var(--line);border-radius:7px;background:var(--panel-2);color:var(--ink);cursor:pointer;font-weight:800}
+#menuPanel[data-view="generator"] .generator-basis-options-v403 label span{font-size:17px}
+#menuPanel[data-view="generator"] .generator-basis-options-v403 label small{font-size:13px}
+#menuPanel[data-view="generator"] .generator-basis-options-v403 input{position:absolute;opacity:0;width:1px!important;height:1px!important}
+#menuPanel[data-view="generator"] .generator-basis-options-v403 label:has(:checked){border-color:var(--workspace-gold);box-shadow:inset 0 -3px var(--workspace-gold)}
+#menuPanel[data-view="generator"] .generator-basis-options-v403 label:has(:focus-visible){outline:3px solid #279f9e;outline-offset:2px}
+#menuPanel[data-view="generator"] .generator-basis-v403 .gen-hint-v396{margin:6px 0 0;font-size:12px}

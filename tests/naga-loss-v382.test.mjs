@@ -47,27 +47,30 @@ test("V382 reports without loss data keep the previous payload shape", () => {
   assert.equal(question.lossEvaluation, undefined);
 });
 
-test("V387 scoring keeps the classic 5% rule even when loss data exists", async () => {
+test("V403 scoring uses NAGA's loss rule when the model has loss data, else the 5% rule", async () => {
   const loss = await lossModule();
   const question = candidate();
-  const classic = tile => [...question.models].map((_model, index) => Number(question.probabilities?.[tile]?.[index] ?? 0) <= 5);
-  for (const tile of ["man3", "pin9", "ji5", "ji7"]) assert.deepEqual([...loss.badFlags(question, tile)], classic(tile), tile);
-  assert.equal(loss.usesLossRule(question), false);
+  const expected = tile => [...question.models].map((_model, index) => {
+    const entry = question.lossEvaluation.models?.[index] ? loss.tileLoss(question, tile, index) : null;
+    return entry ? Boolean(entry.bad) : Number(question.probabilities?.[tile]?.[index] ?? 0) <= 5;
+  });
+  for (const tile of ["man3", "pin9", "ji5", "ji7"]) assert.deepEqual([...loss.badFlags(question, tile)], expected(tile), tile);
+  assert.equal(loss.usesLossRule(question), true);
   const legacy = { models: [{}, {}], probabilities: { man1: [3, 40] } };
   assert.deepEqual([...loss.badFlags(legacy, "man1")], [true, false]);
   assert.equal(loss.usesLossRule(legacy), false);
 });
 
-test("V387 bars default to the classic recommendation and the choice is remembered", async () => {
-  const storage = new Map();
+test("V403 bars default to the loss-corrected recommendation and the choice is remembered", async () => {
+  const storage = new Map([["minkiru:naga-bar-mode-v382", "raw"]]);
   const loss = await lossModule(storage);
   const question = candidate();
-  assert.equal(loss.mode(), "raw");
-  assert.equal(loss.barProbabilities(question), question.probabilities);
-  loss.setMode("adj");
-  assert.equal(storage.get("minkiru:naga-bar-mode-v382"), "adj");
+  assert.equal(loss.mode(), "adj");
   assert.equal(loss.barProbabilities(question), question.adjustedProbabilities);
-  assert.equal((await lossModule(storage)).mode(), "adj");
+  loss.setMode("raw");
+  assert.equal(storage.get("minkiru:naga-bar-mode-v403"), "raw");
+  assert.equal(loss.barProbabilities(question), question.probabilities);
+  assert.equal((await lossModule(storage)).mode(), "raw");
   assert.equal(loss.barProbabilities({ probabilities: { man1: [1] } }, "adj").man1[0], 1);
 });
 
@@ -75,8 +78,8 @@ test("V382 answer panel shows the toggle and predicted loss per model", async ()
   const loss = await lossModule();
   const question = candidate();
   const markup = loss.markup(question, { selected: "man3", actual: "ji7", indices: [0, 1, 2], tileLabel: tile => tile });
-  assert.match(markup, /data-naga-bar-mode-v382="raw" aria-pressed="true">従来<\/button><button type="button" data-naga-bar-mode-v382="adj" aria-pressed="false">損失補正/);
-  assert.match(markup, /参考表示。正誤は従来の推奨率5％以下で判定/);
+  assert.match(markup, /data-naga-bar-mode-v382="adj" aria-pressed="true">損失補正<\/button><button type="button" data-naga-bar-mode-v382="raw" aria-pressed="false">従来/);
+  assert.match(markup, /正誤もこの基準で判定。損失評価のないモデルは推奨率5％以下/);
   assert.match(markup, /0\.57pt<\/b><\/span>/);
   assert.match(markup, /0\.93pt<\/b><span class="naga-loss-bad-v382">損失悪手/);
   assert.equal(loss.markup({ models: [{}], probabilities: {} }, { selected: "man1" }), "");
@@ -87,19 +90,26 @@ test("V382 index wires bars, scoring, panel and toggle through the shared module
   assert.equal((html.match(/MinkiruNagaLossV382\.badFlags\(/g) || []).length, 3);
   assert.doesNotMatch(html, /filter\(value => value <= 5\)/);
   assert.match(html, /probabilities: window\.MinkiruNagaLossV382\.barProbabilities\(SCENE\)/);
-  assert.match(html, /probabilities: window\.MinkiruNagaLossV382\.barProbabilities\(candidate, "raw"\)/);
+  assert.match(html, /probabilities: window\.MinkiruNagaLossV382\.barProbabilities\(candidate, candidate\.detectionBasis === "raw" \? "raw" : "adj"\)/);
   assert.match(html, /<div class="answer-models-v350">\$\{modelCards\}<\/div>\$\{miaiPanel\}\$\{lossPanel\}/);
   assert.match(html, /closest\?\.\("\[data-naga-bar-mode-v382\]"\)/);
   assert.ok(cssSectionOrder().includes("naga-loss-v382"));
   assert.match(cssSection("naga-loss-v382"), /\.naga-loss-toggle-v382 button\[aria-pressed="true"\]/);
 });
 
-test("V387 bulk extraction uses the classic gap again; the loss level stays available", () => {
+test("V403 bulk extraction uses the loss basis by default and the classic gap when asked", () => {
   const entry = report.pred[1][19];
   // NAGA viewer 1.3.28 evalFlag levels for this decision: ニシキ 0, others same as top (-1).
   assert.deepEqual([0, 1, 2].map(model => generator.lossDetectionLevel(report, entry, model)), [0, -1, -1]);
-  const options = level => ({ reportId: "8ba7535807702d00330c21dbf4a6dc694b924d67975af50f65139b9625bdcc63v2_2", detectionLevel: level, modelNames: ["ニシキ"] });
+  const options = (level, basis = "raw") => ({ reportId: "8ba7535807702d00330c21dbf4a6dc694b924d67975af50f65139b9625bdcc63v2_2", detectionLevel: level, basis, modelNames: ["ニシキ"] });
   const at19 = list => list.some(candidate => candidate.ts === 1 && candidate.tv === 19);
+  // Loss basis (default): ニシキ level 0 → only "all".
+  const lossOptions = level => { const value = options(level); delete value.basis; return value; };
+  assert.equal(at19(generator.extractBadMoves(report, 2, lossOptions("all"))), true);
+  assert.equal(at19(generator.extractBadMoves(report, 2, lossOptions("many"))), false);
+  assert.equal(at19(generator.extractBadMoves(report, 2, lossOptions("few"))), false);
+  assert.equal(generator.extractBadMoves(report, 2, lossOptions("all")).find(candidate => candidate.ts === 1 && candidate.tv === 19).detectionBasis, "loss");
+  assert.throws(() => generator.extractBadMoves(report, 2, options("all", "other")), /basis must be loss or raw/);
   // Classic: ニシキ 白 80.14% vs actual 中 19.5% → gap over 50 points, but not under 5%.
   assert.equal(at19(generator.extractBadMoves(report, 2, options("all"))), true);
   assert.equal(at19(generator.extractBadMoves(report, 2, options("many"))), true);
