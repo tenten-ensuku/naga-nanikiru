@@ -1554,6 +1554,37 @@
     });
   }
 
+  function callJudgeMismatchV413(candidate, judges) {
+    var indices = candidate.models.map(function (_model, index) { return index; }).filter(function (index) {
+      return (!Array.isArray(judges) || !judges.length || judges.indexOf(candidate.models[index].name) >= 0) && candidate.callPredictionAvailable[index];
+    });
+    var missed = decisionMismatchIndices(candidate, indices);
+    return indices.length && missed.length === indices.length ? missed : [];
+  }
+
+  // NAGA huro codes for a Miai action: 0 pass, 1-3 chi (called tile low/middle/high), 4 pon, 5 daiminkan.
+  function miaiCallCodeV413(action) {
+    if (action.type === "none") return 0;
+    if (action.type === "pon") return 4;
+    if (action.type === "daiminkan") return 5;
+    if (action.type !== "chi") return null;
+    var number = function (pai) { return parseInt(String(pai || ""), 10); };
+    var called = number(action.pai), others = (action.consumed || []).map(number);
+    return others.every(function (n) { return called < n; }) ? 1 : others.every(function (n) { return called > n; }) ? 3 : 2;
+  }
+
+  function miaiCallLossV413(candidate, judges) {
+    var miai = candidate.miai;
+    if (!miai || !Array.isArray(miai.actions)) return null;
+    if (Array.isArray(judges) && judges.length && judges.indexOf(miai.model || "Miai C") < 0) return null;
+    var played = miai.actions.filter(function (action) {
+      if (!Number.isFinite(Number(action.loss))) return false;
+      if (candidate.actualCallAction === "kan") return ["daiminkan", "ankan", "kakan"].indexOf(action.type) >= 0;
+      return miaiCallCodeV413(action) === (candidate.actualCallAction === "pass" ? 0 : candidate.actualCallCode);
+    });
+    return played.length ? Math.min.apply(null, played.map(function (action) { return Number(action.loss); })) : null;
+  }
+
   function extractBadMoves(report, seat, options) {
     var targetSeat = validSeat(seat);
     if (targetSeat == null) throw new RangeError("seat must be 0..3");
@@ -1590,6 +1621,10 @@
           ? requestedModelIndices
           : candidate.models.map(function (_value, modelIndex) { return modelIndex; });
         var mismatchIndices = decisionMismatchIndices(candidate, consideredModelIndices);
+        // V413: with the loss steps, a call is extracted only when every judging AI
+        // ("判定に使うAI") recommends otherwise, instead of the one reference model.
+        var callJudgedV413 = settings.basis !== "raw" && (settings.detectionLevel === "unanimous" || Boolean(LOSS_LINE_LEVELS_V404[settings.detectionLevel]));
+        if (callJudgedV413 && candidate.decisionType === "call") mismatchIndices = callJudgeMismatchV413(candidate, settings.judgeModels);
         // A draw can offer both kan and riichi. If kan agrees, keep a riichi
         // disagreement at the same scene rather than letting kan mask it.
         if (!mismatchIndices.length && candidate.predictionType === "kan" && candidate.actualCallAction === "pass") {
@@ -1598,6 +1633,12 @@
             var alternateMismatch = decisionMismatchIndices(alternate, consideredModelIndices);
             if (alternateMismatch.length || settings.detectionLevel) { candidate = alternate; mismatchIndices = alternateMismatch; }
           }
+        }
+        // V413: on the loss steps, Miai's loss for the call actually made (a judging Miai
+        // only) must reach its 0.2pt line x the step, like discards. NAGA has no call loss.
+        if (callJudgedV413 && candidate.decisionType === "call" && mismatchIndices.length && LOSS_LINE_LEVELS_V404[settings.detectionLevel]) {
+          var callLoss = miaiCallLossV413(candidate, settings.judgeModels);
+          if (callLoss != null && callLoss < MIAI_LOSS_LINE_PT_V404 * LOSS_LINE_LEVELS_V404[settings.detectionLevel] - 1e-9) mismatchIndices = [];
         }
         var probabilities = candidateProbabilityValues(candidate);
         var badModelIndices = Array.isArray(probabilities)

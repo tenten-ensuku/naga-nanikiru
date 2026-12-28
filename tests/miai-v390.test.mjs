@@ -452,3 +452,18 @@ test('V412 the Miai link passes NAGA\'s one-kyoku log as the log list, not wrapp
   const bare = game(view.reviewUrl({ miai: { log: { kyoku: JSON.stringify(entry), seat: 0 } } }));
   assert.deepEqual(bare.log[0][0], [0, 0, 0]);
 });
+
+test('V413 calls follow every judging AI and, on the loss steps, Miai\'s loss for the call made', async () => {
+  const report = JSON.parse(await readFile(new URL('../output/miai-v389/augmented-v390-seat2.json', import.meta.url), 'utf8').catch(() => 'null'));
+  if (!report) return;
+  const calls = (level, judgeModels = []) => generator.extractBadMoves(report, 2, { reportId: 'fixture', detectionLevel: level, judgeModels, modelNames: ['ニシキ'] }).filter(c => c.decisionType === 'call');
+  const all = calls('unanimous');
+  assert.equal(all.length, 3);
+  assert.ok(all.every(c => c.decisionMismatchModels.length === c.models.length));
+  assert.equal(calls('line05').length, 2);
+  assert.equal(calls('line1').length, 1);
+  assert.equal(calls('line4').length, 1);
+  assert.equal(calls('line4', ['ウロボロス']).length, calls('unanimous', ['ウロボロス']).length);
+  const raw = generator.extractBadMoves(report, 2, { reportId: 'fixture', detectionLevel: 'all', basis: 'raw', modelNames: ['ニシキ'] }).filter(c => c.decisionType === 'call');
+  assert.ok(raw.every(c => c.decisionMismatchModels.length === 1));
+});

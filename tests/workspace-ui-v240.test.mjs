@@ -41,8 +41,8 @@ function generator(unavailable, mode = 'scene') {
   vm.runInContext(source('generatorBasisMarkupV403')+'\n'+html.match(/const GENERATOR_MIAI_BOTS_V407 = \[[\s\S]*?\n      \];\n/)[0]+source('selectedGeneratorMiaiBotV407')+'\n'+source('generatorMiaiBotMarkupV407')+'\n'+html.match(/const GENERATOR_LINE_STEPS_V404 = \[[\s\S]*?const formatPtV404 = [^\n]*\n/)[0]+source('generatorJudgeNamesV405')+'\n'+source('selectedGeneratorJudgesV405')+'\n'+source('generatorJudgeMarkupV405')+'\n'+source('generatorLossLinesV404')+'\n'+source('generatorLineSummaryV404')+'\n'+source('generatorLossLinesAvailableV404')+'\n'+source('generatorLineMarkupV404')+'\n'+source('generatorDetectionMarkupV300')+'\n'+source('renderGeneratorViewV44'),context); return context.renderGeneratorViewV44();
 }
 test('V240 adds only a local presentation layer and preserves approved assets',()=>{
-  assert.match(html,/const APP_VERSION = 412;/);
-  assert.match(html,/app\.css\?v=412/); assert.match(html,/workspace-ui-v240\.js\?v=412/);
+  assert.match(html,/const APP_VERSION = 413;/);
+  assert.match(html,/app\.css\?v=413/); assert.match(html,/workspace-ui-v240\.js\?v=413/);
   assert.doesNotMatch(js,/fetch\(|XMLHttpRequest|localStorage|sessionStorage|innerHTML|NagaSupabase/);
   assert.doesNotMatch(css,/@import|@font-face|https?:|\.scene-frame|\.hand-mask|\.riichi|learning-header-progress-track/);
   assert.match(css,/var\(--menu-serif-v238\)/); assert.match(css,/var\(--menu-sans-v238\)/);
