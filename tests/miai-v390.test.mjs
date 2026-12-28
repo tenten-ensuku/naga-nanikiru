@@ -372,3 +372,25 @@ test('V407 the creator picks Miai A, B or C, each explained, and the analysis us
   assert.match(html, /bot: bot\.bot,\n\s+onProgress: showMiaiProgressV396/);
   assert.match(html, /const key = `\$\{spec\.reportId\}:\$\{seat\}:\$\{bot\.bot\}`;/);
 });
+
+test("V408 Miai A and B are book grading bases too; tables widened from the V390 list keep their rows", async () => {
+  const { MinkiruStudyModelV351: study } = await modules();
+  assert.ok(["Miai A", "Miai B", "Miai C"].every(name => study.names.includes(name)));
+  const db = testD1();
+  try {
+    for (const id of ["owner", "alice"]) db.sqlite.prepare("INSERT INTO profiles(id,display_name) VALUES(?,?)").run(id, id);
+    db.sqlite.prepare("INSERT INTO collections(id,owner_id,title,share_slug,visibility,published_at) VALUES('book','owner','book','book','public','2026-10-14')").run();
+    const v390 = "'ニシキ','ヒバカリ','カガシ','アナンタ','ウロボロス','ガンマ','オメガ','Miai C'";
+    db.sqlite.exec(`DROP TABLE study_model_preferences; DROP TABLE collection_study_models;
+      CREATE TABLE collection_study_models (collection_id TEXT PRIMARY KEY REFERENCES collections(id) ON DELETE CASCADE,default_model TEXT NOT NULL CHECK(default_model IN (${v390})));
+      CREATE TABLE study_model_preferences (user_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,collection_id TEXT NOT NULL REFERENCES collections(id) ON DELETE CASCADE,model TEXT NOT NULL CHECK(model IN (${v390})),PRIMARY KEY(user_id,collection_id));`);
+    db.sqlite.prepare("INSERT INTO collection_study_models(collection_id,default_model) VALUES('book','Miai C')").run();
+    db.sqlite.prepare("INSERT INTO study_model_preferences(user_id,collection_id,model) VALUES('alice','book','ウロボロス')").run();
+    const rpc = (name, actor, model) => studyModelRpc(name, { p_share_slug: "book", ...(model !== undefined ? { p_model: model } : {}) }, { db, actor: { id: actor } });
+    assert.deepEqual(await rpc("get_collection_study_model", "alice"), { default_model: "Miai C", preferred_model: "ウロボロス" });
+    await rpc("save_collection_study_model", "alice", "Miai A");
+    await rpc("set_collection_default_model", "owner", "Miai B");
+    assert.deepEqual(await rpc("get_collection_study_model", "alice"), { default_model: "Miai B", preferred_model: "Miai A" });
+    assert.throws(() => db.sqlite.prepare("UPDATE study_model_preferences SET model='Miai Z'").run(), /CHECK/);
+  } finally { db.close(); }
+});

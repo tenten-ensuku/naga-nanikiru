@@ -1,7 +1,7 @@
 import {ApiError,requireActor,canAccessCollection,canManageCollectionContent} from './access.mjs';
 export const STUDY_MODEL_READ_RPCS=new Set(['get_collection_study_model']);
 export const STUDY_MODEL_WRITE_RPCS=new Set(['save_collection_study_model','set_collection_default_model']);
-const names=new Set(['ニシキ','ヒバカリ','カガシ','アナンタ','ウロボロス','ガンマ','オメガ','Miai C']);
+const names=new Set(['ニシキ','ヒバカリ','カガシ','アナンタ','ウロボロス','ガンマ','オメガ','Miai A','Miai B','Miai C']);
 const schemas=new WeakMap();
 // Additive, fixed schema only. Existing question and history tables are untouched.
 const tableSql=allowed=>({
@@ -16,8 +16,8 @@ export function ensureStudyModelSchema(db){
   for(const table of Object.keys(sql)){
    const row=rows.find(item=>item.name===table);
    if(!row){statements.push(db.prepare(sql[table]));continue;}
-   if(String(row.sql||'').includes("'Miai C'"))continue;
-   // V390: SQLite cannot widen a CHECK list, so the small table is rebuilt in one batch with every row kept.
+   if(String(row.sql||'').includes("'Miai A'"))continue;
+   // V390/V408: SQLite cannot widen a CHECK list, so the small table is rebuilt in one batch with every row kept.
    statements.push(
     db.prepare(sql[table].replace(`IF NOT EXISTS ${table} `,`${table}_v390 `)),
     db.prepare(`INSERT INTO ${table}_v390(${tableColumns[table]}) SELECT ${tableColumns[table]} FROM ${table}`),
