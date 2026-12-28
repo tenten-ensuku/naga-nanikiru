@@ -1345,8 +1345,8 @@
     var settings = options || {};
     // Explicit numeric thresholds remain supported for older Node/Bot callers.
     var detectionLevel = settings.detectionLevel == null ? null : String(settings.detectionLevel);
-    if (detectionLevel != null && ["all", "many", "normal", "few", "unanimous"].indexOf(detectionLevel) < 0) {
-      throw new TypeError("detectionLevel must be all, many, normal, few, or unanimous");
+    if (detectionLevel != null && ["all", "many", "normal", "few", "unanimous"].indexOf(detectionLevel) < 0 && !LOSS_LINE_LEVELS_V404[detectionLevel]) {
+      throw new TypeError("detectionLevel must be all, many, normal, few, unanimous, line05, line1, line2, or line4");
     }
     var reportId = settings.reportId == null ? null : requireReportId(settings.reportId);
     var threshold = settings.thresholdPercent == null ? 5 : Number(settings.thresholdPercent);
@@ -1438,8 +1438,40 @@
     return gap >= 0.5 ? 2 : gap >= 0.2 ? 1 : 0;
   }
 
+  // V404: loss lines. Every AI that judged the discard (and has loss data)
+  // must put the actual discard at or above its own bad-move line x the
+  // multiplier: each NAGA type's loss_ge x pt_mult (0.6pt for ニシキ), and
+  // 0.2pt for Miai C. Level 0 of this scale is "unanimous".
+  var LOSS_LINE_LEVELS_V404 = { line05: 0.5, line1: 1, line2: 2, line4: 4 };
+  var MIAI_LOSS_LINE_PT_V404 = 0.2;
+  function lossLineLosses(candidate) {
+    var result = [];
+    var tiles = candidate.lossEvaluation && candidate.lossEvaluation.tiles || {};
+    var models = candidate.lossEvaluation && candidate.lossEvaluation.models || [];
+    var actual = candidate.actualDiscard;
+    candidate.models.forEach(function (model, index) {
+      if (candidate.miai && index === candidate.miai.index) return;
+      var rule = models[index], entry = tiles[actual] && tiles[actual][index];
+      if (!rule || !entry || !Number.isFinite(Number(rule.lossPtThreshold)) || !Number.isFinite(Number(entry.lossPt))) return;
+      result.push({ name: model.name, line: Number(rule.lossPtThreshold), loss: Number(entry.lossPt) });
+    });
+    if (candidate.miai && Array.isArray(candidate.miai.actions)) {
+      var actualIndex = tileIndex(candidate.actualDiscardNaga);
+      var losses = candidate.miai.actions.filter(function (action) {
+        return (action.type === "dahai" || action.type === "reach_dahai") && tileIndex(action.pai) === actualIndex && Number.isFinite(Number(action.loss));
+      }).map(function (action) { return Number(action.loss); });
+      if (losses.length) result.push({ name: candidate.miai.model || "Miai C", line: MIAI_LOSS_LINE_PT_V404, loss: Math.min.apply(null, losses) });
+    }
+    return result;
+  }
+
   function matchesNagaDetection(report, candidate, modelIndex, level, basis) {
     if (candidate.decisionType !== "discard" || candidate.reached) return false;
+    if (LOSS_LINE_LEVELS_V404[level]) {
+      if (!matchesNagaDetection(report, candidate, modelIndex, "unanimous")) return false;
+      var judged = lossLineLosses(candidate), times = LOSS_LINE_LEVELS_V404[level];
+      return judged.length > 0 && judged.every(function (item) { return item.loss >= item.line * times - 1e-9; });
+    }
     // V394: "unanimous" keeps a discard only when it differs from the first
     // choice of every model that has a recommendation (NAGA models and Miai C).
     if (level === "unanimous") {
@@ -1600,7 +1632,10 @@
     normalizeExtractionOptions: normalizeExtractionOptions,
     extractBadMoves: extractBadMoves,
     lossEvaluation: lossEvaluationV382,
-    lossDetectionLevel: lossDetectionLevelV383
+    lossDetectionLevel: lossDetectionLevelV383,
+    lossLineLosses: lossLineLosses,
+    LOSS_LINE_LEVELS: LOSS_LINE_LEVELS_V404,
+    MIAI_LOSS_LINE_PT: MIAI_LOSS_LINE_PT_V404
   };
 
   root.NagaGeneratorV44 = api;

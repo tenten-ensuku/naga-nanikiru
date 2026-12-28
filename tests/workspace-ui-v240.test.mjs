@@ -34,15 +34,15 @@ test('changing extraction controls reuses the canonical report ID instead of the
 function generator(unavailable, mode = 'scene') {
   const context = vm.createContext({window:{NAGA_RUNTIME_CONFIG:{backend:'cloudflare',heavyOperationsEnabled:!unavailable}},generatorModeV46:mode,generatorBusyV159:false,generatorMiaiV389:false,
     generatorEntryV234:'global',generatorProgressMarkupV159:()=>'<ol></ol>',renderGeneratorDestinationV130:()=>'<select id="generatorDestinationSelect"></select>',
-    generatorSeatOptionsV46:()=>'<option value="auto">URLのtwを使用</option>',generatorModelFilterMarkupV46:()=>'<div id="generatorModelFilter"></div>',renderGeneratorCandidatesV44:()=>''});
+    generatorSeatOptionsV46:()=>'<option value="auto">URLのtwを使用</option>',generatorReportV44:null,escapeHtml:v=>String(v),generatorModelFilterMarkupV46:()=>'<div id="generatorModelFilter"></div>',renderGeneratorCandidatesV44:()=>''});
   vm.runInContext(html.match(/const GENERATOR_DETECTION_V300 = \{[\s\S]*?\n      \};/)[0],context);
   context.generatorFormDraftV157=null;
   vm.runInContext(html.match(/const GENERATOR_BASIS_V403 = \{[\s\S]*?\n      \};/)[0],context);
-  vm.runInContext(source('generatorBasisMarkupV403')+'\n'+source('generatorDetectionMarkupV300')+'\n'+source('renderGeneratorViewV44'),context); return context.renderGeneratorViewV44();
+  vm.runInContext(source('generatorBasisMarkupV403')+'\n'+html.match(/const GENERATOR_LINE_STEPS_V404 = \[[\s\S]*?const formatPtV404 = [^\n]*\n/)[0]+source('generatorLossLinesV404')+'\n'+source('generatorLineSummaryV404')+'\n'+source('generatorLossLinesAvailableV404')+'\n'+source('generatorLineMarkupV404')+'\n'+source('generatorDetectionMarkupV300')+'\n'+source('renderGeneratorViewV44'),context); return context.renderGeneratorViewV44();
 }
 test('V240 adds only a local presentation layer and preserves approved assets',()=>{
-  assert.match(html,/const APP_VERSION = 403;/);
-  assert.match(html,/app\.css\?v=403/); assert.match(html,/workspace-ui-v240\.js\?v=403/);
+  assert.match(html,/const APP_VERSION = 404;/);
+  assert.match(html,/app\.css\?v=404/); assert.match(html,/workspace-ui-v240\.js\?v=404/);
   assert.doesNotMatch(js,/fetch\(|XMLHttpRequest|localStorage|sessionStorage|innerHTML|NagaSupabase/);
   assert.doesNotMatch(css,/@import|@font-face|https?:|\.scene-frame|\.hand-mask|\.riichi|learning-header-progress-track/);
   assert.match(css,/var\(--menu-serif-v238\)/); assert.match(css,/var\(--menu-sans-v238\)/);

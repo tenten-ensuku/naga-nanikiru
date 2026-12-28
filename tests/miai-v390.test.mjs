@@ -293,3 +293,25 @@ test('V401 the answer board shows the Miai gauge whenever the question has Miai 
   const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
   assert.match(html, /gaugeIndex === index && window\.MinkiruMiaiViewV390\.has\(SCENE\) \? window\.MinkiruMiaiViewV390\.tileGauge\(SCENE, tile\)/);
 });
+
+test('V404 loss steps narrow 全AI不一致 by every AI\'s own bad-move line', async () => {
+  const report = JSON.parse(await readFile(new URL('../output/miai-v389/augmented-v390-seat2.json', import.meta.url), 'utf8').catch(() => 'null'));
+  const fixture = JSON.parse(await readFile(new URL('./fixtures/naga-loss-v382-report.json', import.meta.url), 'utf8'));
+  const scene = generator.sceneCandidate(fixture, { reportId: 'fixture', tw: 2, ts: 1, tv: 19 });
+  assert.deepEqual(JSON.parse(JSON.stringify(generator.lossLineLosses(scene))).map(item => [item.name, item.line]), [['ニシキ', 0.6], ['アナンタ', 0.6], ['ウロボロス', 0.43]]);
+  const discard = { decisionType: 'discard', actualDiscard: 'man1', actualDiscardNaga: '1m', models: [{ name: 'ニシキ' }, { name: 'Miai C' }],
+    lossEvaluation: { models: [{ lossPtThreshold: 0.6 }, null], tiles: { man1: [{ lossPt: 0.7 }, null] } },
+    miai: { index: 1, model: 'Miai C', actions: [{ type: 'dahai', pai: '1m', loss: 0.3 }, { type: 'reach_dahai', pai: '1m', loss: 0.25 }] } };
+  assert.deepEqual(JSON.parse(JSON.stringify(generator.lossLineLosses(discard))), [{ name: 'ニシキ', line: 0.6, loss: 0.7 }, { name: 'Miai C', line: 0.2, loss: 0.25 }]);
+  assert.throws(() => generator.extractBadMoves(fixture, 2, { reportId: 'fixture', detectionLevel: 'line3' }), /line05, line1, line2, or line4/);
+  if (report) {
+    const count = level => generator.extractBadMoves(report, 2, { reportId: 'fixture', detectionLevel: level }).filter(c => c.decisionType === 'discard').length;
+    const counts = ['unanimous', 'line05', 'line1', 'line2', 'line4'].map(count);
+    assert.deepEqual(counts, [...counts].sort((a, b) => b - a));
+    assert.ok(counts[0] > counts[2]);
+  }
+  const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
+  for (const label of ['AIと違う手すべて', '小さなミスまで', '大きな悪手だけ', '大悪手だけ']) assert.match(html, new RegExp(`label: "${label}"`));
+  assert.match(html, /<legend>どのくらいのミスから出題する？<\/legend>/);
+  assert.match(html, /node\.textContent = `\$\{count\}問`;/);
+});
