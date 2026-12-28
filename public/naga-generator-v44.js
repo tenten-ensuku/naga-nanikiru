@@ -1379,10 +1379,16 @@
     var basis = settings.basis == null ? "loss" : String(settings.basis);
     if (basis !== "loss" && basis !== "raw") throw new TypeError("basis must be loss or raw");
 
+    // V405: the AIs that judge 全AI不一致 and the loss steps; empty means every AI.
+    var judgeModels = Array.isArray(settings.judgeModels)
+      ? Array.from(new Set(settings.judgeModels.map(function (name) { return String(name || "").trim(); }).filter(Boolean)))
+      : [];
+
     return {
       reportId: reportId,
       detectionLevel: detectionLevel,
       basis: basis,
+      judgeModels: judgeModels,
       thresholdPercent: threshold,
       decisionType: decisionType,
       modelMode: modelMode,
@@ -1444,18 +1450,20 @@
   // 0.2pt for Miai C. Level 0 of this scale is "unanimous".
   var LOSS_LINE_LEVELS_V404 = { line05: 0.5, line1: 1, line2: 2, line4: 4 };
   var MIAI_LOSS_LINE_PT_V404 = 0.2;
-  function lossLineLosses(candidate) {
+  function lossLineLosses(candidate, judges) {
     var result = [];
+    var judged = function (name) { return !Array.isArray(judges) || !judges.length || judges.indexOf(name) >= 0; };
     var tiles = candidate.lossEvaluation && candidate.lossEvaluation.tiles || {};
     var models = candidate.lossEvaluation && candidate.lossEvaluation.models || [];
     var actual = candidate.actualDiscard;
     candidate.models.forEach(function (model, index) {
       if (candidate.miai && index === candidate.miai.index) return;
+      if (!judged(model.name)) return;
       var rule = models[index], entry = tiles[actual] && tiles[actual][index];
       if (!rule || !entry || !Number.isFinite(Number(rule.lossPtThreshold)) || !Number.isFinite(Number(entry.lossPt))) return;
       result.push({ name: model.name, line: Number(rule.lossPtThreshold), loss: Number(entry.lossPt) });
     });
-    if (candidate.miai && Array.isArray(candidate.miai.actions)) {
+    if (candidate.miai && Array.isArray(candidate.miai.actions) && judged(candidate.miai.model || "Miai C")) {
       var actualIndex = tileIndex(candidate.actualDiscardNaga);
       var losses = candidate.miai.actions.filter(function (action) {
         return (action.type === "dahai" || action.type === "reach_dahai") && tileIndex(action.pai) === actualIndex && Number.isFinite(Number(action.loss));
@@ -1465,11 +1473,11 @@
     return result;
   }
 
-  function matchesNagaDetection(report, candidate, modelIndex, level, basis) {
+  function matchesNagaDetection(report, candidate, modelIndex, level, basis, judges) {
     if (candidate.decisionType !== "discard" || candidate.reached) return false;
     if (LOSS_LINE_LEVELS_V404[level]) {
-      if (!matchesNagaDetection(report, candidate, modelIndex, "unanimous")) return false;
-      var judged = lossLineLosses(candidate), times = LOSS_LINE_LEVELS_V404[level];
+      if (!matchesNagaDetection(report, candidate, modelIndex, "unanimous", basis, judges)) return false;
+      var judged = lossLineLosses(candidate, judges), times = LOSS_LINE_LEVELS_V404[level];
       return judged.length > 0 && judged.every(function (item) { return item.loss >= item.line * times - 1e-9; });
     }
     // V394: "unanimous" keeps a discard only when it differs from the first
@@ -1478,6 +1486,7 @@
       var message0 = getMessage(report.pred[candidate.ts][candidate.tv]);
       var predicted = message0 && Array.isArray(message0.pred_dahai) ? message0.pred_dahai : [];
       var rated = candidate.models.map(function (_model, index) { return index; }).filter(function (index) {
+        if (Array.isArray(judges) && judges.length && judges.indexOf(candidate.models[index].name) < 0) return false;
         var decision = candidate.models[index].decisionAction;
         return tileIndex(predicted[index]) != null && (!decision || decision === "dahai" || decision === "reach");
       });
@@ -1574,7 +1583,7 @@
         var probabilities = candidateProbabilityValues(candidate);
         var badModelIndices = Array.isArray(probabilities)
           ? consideredModelIndices.filter(function (modelIndex) {
-            if (settings.detectionLevel) return matchesNagaDetection(report, candidate, modelIndex, settings.detectionLevel, settings.basis);
+            if (settings.detectionLevel) return matchesNagaDetection(report, candidate, modelIndex, settings.detectionLevel, settings.basis, settings.judgeModels);
             var value = probabilities[modelIndex];
             return Number.isFinite(Number(value)) && Number(value) <= settings.thresholdPercent;
           })

@@ -11776,3 +11776,11 @@ html[data-theme] .next-float-v368 {
 #menuPanel[data-view="generator"] .gen-line-summary-v404{margin:8px 0 0;padding:8px 10px;border-radius:7px;background:var(--panel-2);font-size:13px;font-weight:600;line-height:1.6}
 #menuPanel[data-view="generator"] .generator-line-v404{margin-top:6px}
 @media (max-width:640px){#menuPanel[data-view="generator"] .generator-line-options-v404{gap:3px}#menuPanel[data-view="generator"] .generator-line-options-v404 label span{font-size:12px}#menuPanel[data-view="generator"] .generator-line-options-v404 label i{font-size:15px}}
+/* V405: choose which AIs judge the loss steps. */
+#menuPanel[data-view="generator"] .gen-judges-v405{margin-top:10px}
+#menuPanel[data-view="generator"] .gen-judges-title-v405{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 6px;font-size:14px;font-weight:800}
+#menuPanel[data-view="generator"] .gen-judges-title-v405 small{color:var(--workspace-muted,#6b7577);font-size:12px;font-weight:600}
+#menuPanel[data-view="generator"] .gen-judges-options-v405{display:flex;flex-wrap:wrap;gap:6px}
+#menuPanel[data-view="generator"] .gen-judges-options-v405 label{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel-2);color:var(--ink);font-size:14px;font-weight:700;cursor:pointer}
+#menuPanel[data-view="generator"] .gen-judges-options-v405 label:has(:checked){border-color:var(--workspace-gold);background:color-mix(in srgb,var(--workspace-gold) 12%,transparent)}
+#menuPanel[data-view="generator"] .gen-judges-options-v405 input{width:16px;height:16px;margin:0;accent-color:var(--workspace-gold)}

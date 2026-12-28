@@ -285,7 +285,7 @@ test('V403 the extraction conditions choose the bad-move basis, loss by default'
   const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
   assert.match(html, /<legend>悪手の基準<\/legend>/);
   assert.match(html, /\$\{generatorBasisMarkupV403\(\)\}\$\{generatorDetectionMarkupV300\(\)\}/);
-  assert.match(html, /basis: selectedGeneratorBasisV403\(\),\n          modelNames: selectedGeneratorModelNamesV46\(\)\n        \};/);
+  assert.match(html, /basis: selectedGeneratorBasisV403\(\),\n          judgeModels: [^\n]*\n          modelNames: selectedGeneratorModelNamesV46\(\)\n        \};/);
   assert.match(html, /barProbabilities\(candidate, candidate\.detectionBasis === "raw" \? "raw" : "adj"\)/);
 });
 
@@ -314,4 +314,20 @@ test('V404 loss steps narrow 全AI不一致 by every AI\'s own bad-move line', a
   for (const label of ['AIと違う手すべて', '小さなミスまで', '大きな悪手だけ', '大悪手だけ']) assert.match(html, new RegExp(`label: "${label}"`));
   assert.match(html, /<legend>どのくらいのミスから出題する？<\/legend>/);
   assert.match(html, /node\.textContent = `\$\{count\}問`;/);
+});
+
+test('V405 the loss steps can be judged by chosen AIs only (e.g. only ウロボロス)', async () => {
+  const fixture = JSON.parse(await readFile(new URL('./fixtures/naga-loss-v382-report.json', import.meta.url), 'utf8'));
+  const scene = generator.sceneCandidate(fixture, { reportId: 'fixture', tw: 2, ts: 1, tv: 19 });
+  assert.deepEqual(JSON.parse(JSON.stringify(generator.lossLineLosses(scene, ['ウロボロス']))).map(item => item.name), ['ウロボロス']);
+  assert.equal(generator.lossLineLosses(scene, []).length, 3);
+  const report = JSON.parse(await readFile(new URL('../output/miai-v389/augmented-v390-seat2.json', import.meta.url), 'utf8').catch(() => 'null'));
+  if (report) {
+    const count = judgeModels => generator.extractBadMoves(report, 2, { reportId: 'fixture', detectionLevel: 'unanimous', judgeModels }).filter(c => c.decisionType === 'discard').length;
+    assert.ok(count(['ウロボロス']) > count([]));
+  }
+  const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
+  assert.match(html, /判定に使うAI<small>外したAIは判定に使いません<\/small>/);
+  assert.match(html, /judgeModels: selectedGeneratorBasisV403\(\) === "raw" \? \[\] : selectedGeneratorJudgesV405\(\),/);
+  assert.match(html, /判定に使うAIは1つ以上選んでください。/);
 });
