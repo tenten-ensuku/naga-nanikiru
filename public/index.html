@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" type="image/png" sizes="32x32" href="/naga-nanikiru/icons/favicon-32.png?v=413">
-  <link rel="apple-touch-icon" sizes="180x180" href="/naga-nanikiru/icons/apple-touch-icon-180.png?v=413">
-  <link rel="manifest" href="/naga-nanikiru/manifest.webmanifest?v=413">
+  <link rel="icon" type="image/png" sizes="32x32" href="/naga-nanikiru/icons/favicon-32.png?v=414">
+  <link rel="apple-touch-icon" sizes="180x180" href="/naga-nanikiru/icons/apple-touch-icon-180.png?v=414">
+  <link rel="manifest" href="/naga-nanikiru/manifest.webmanifest?v=414">
   <title>みん切る｜みんなの何切る問題集</title>
   <link rel="preload" as="image" href="assets/loading-screen-v243.png" fetchpriority="high">
   <meta name="description" content="みん切るは、NAGA URLから問題をつくり、解いて、仲間と共有できる麻雀学習アプリです。">
   <meta name="theme-color" content="#f3f6f7">
-  <script src="theme-v259.js?v=413"></script>
+  <script src="theme-v259.js?v=414"></script>
   <meta property="og:type" content="website">
   <meta property="og:title" content="みん切る｜みんなの何切る問題集">
   <meta property="og:description" content="みん切るは、NAGA URLから問題をつくり、解いて、仲間と共有できる麻雀学習アプリです。">
@@ -65,7 +65,7 @@
           } else if (source) file = "external";
         } catch { /* Source metadata may be unavailable. */ }
         const position = value => Number.isSafeInteger(Number(value)) && Number(value) > 0 ? Number(value) : 0;
-        return `確認コード：V413 / ${kind} / ${name} / ${file}:${position(line)}:${position(column)}`;
+        return `確認コード：V414 / ${kind} / ${name} / ${file}:${position(line)}:${position(column)}`;
       };
       const showStatus = () => {
         const status = document.getElementById("startupStatusV236");
@@ -109,8 +109,8 @@
       };
     })();
   </script>
-  <link rel="stylesheet" href="app.css?v=413">
-  <script defer src="theme-quick-v295.js?v=413"></script>
+  <link rel="stylesheet" href="app.css?v=414">
+  <script defer src="theme-quick-v295.js?v=414"></script>
 </head>
 <body class="auth-gate-open">
   <section class="startup-screen-v236" id="startupScreenV236" aria-label="みん切るを準備中">
@@ -237,6 +237,7 @@
       <h1 id="questionPageTitle" aria-label="何切る？"><button class="question-step-v373" id="questionPrevV373" type="button" data-question-step="-1" aria-label="前の問題" title="前の問題">‹</button><span class="question-title-picker-v250" title="問題番号を選んで移動"><span id="questionTitleNumberV250" aria-hidden="true">問題</span><span class="question-title-chevron-v250" aria-hidden="true">▾</span><select id="questionSelect" aria-label="問題を選ぶ"></select></span><button class="question-step-v373" id="questionNextV373" type="button" data-question-step="1" aria-label="次の問題" title="次の問題">›</button><span id="questionTitleTypeV250">何切る？</span></h1>
       <label class="model-control" title="正誤判定に使うNAGAモデルを選びます"><span class="sr-only">正誤基準</span><select id="modelSelect" aria-label="正誤判定基準"></select></label>
       <a class="source-link source-link-v406" id="nagaSourceLink" href="#" target="_blank" rel="noopener noreferrer" aria-label="NAGAの解析画面で開く" title="NAGAの解析画面（この局面）を別タブで開きます"><b class="source-badge-v406 is-naga" aria-hidden="true">NAGA</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6m0-6L10 14M10 5H5v14h14v-5"/></svg></a><a class="source-link source-link-v406" id="miaiSourceLinkV406" href="#" target="_blank" rel="noopener noreferrer" aria-label="MiAiの検討画面で開く" title="MiAiの検討画面をこの局の牌譜で開きます。「★あなた」とモデルを選んで「検討する」を押してください" hidden><b class="source-badge-v406 is-miai" aria-hidden="true">MiAi</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6m0-6L10 14M10 5H5v14h14v-5"/></svg></a>
+      <button class="import-question-button comment-peek-button-v414" id="commentPeekButtonV414" type="button" aria-label="コメント解説を見る" title="解かずに、この問題のコメント解説を表示します（回答の前に見ると答えがわかることがあります）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>コメント</span><b class="comment-peek-count-v414" id="commentPeekCountV414"></b></button>
       <button class="import-question-button" id="importQuestionButton" type="button" aria-label="別の問題集にインポート" title="この問題を、自分が問題を追加できる問題集へコピーします" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H4v14h3m1-9h12v13H8zM11 13h6m-6 4h4"/></svg><span>インポート</span></button>
       <button class="menu-button" id="menuButton" type="button" aria-label="問題一覧へ戻る" title="この本の問題一覧へ戻ります"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6-6 6 6 6M4 12h16"/></svg><span class="question-toolbar-label-full sr-only">問題一覧へ戻る</span><span class="question-toolbar-label-short" aria-hidden="true">戻る</span></button>
       <button class="next-button" id="nextQuestionButton" type="button" title="現在の出題順に従って次の問題へ進みます" hidden>次の問題へ</button>
@@ -466,45 +467,45 @@
   </dialog>
 
   <script src="runtime-config.js"></script>
-  <script src="supabase-sync-v48.js?v=413"></script>
-  <script src="drill-ux-v44.js?v=413"></script>
-  <script src="notifications-v314.js?v=413"></script>
-  <script src="navigation-v234.js?v=413"></script>
-  <script src="book-builder-v235.js?v=413"></script>
-  <script src="library-order-v215.js?v=413"></script>
-  <script src="content-dates-v246.js?v=413"></script>
-  <script src="question-header-v250.js?v=413"></script>
-  <script src="library-v214.js?v=413"></script>
-  <script src="collection-admin-v328.js?v=413"></script>
-  <script src="standard-reactions-v329.js?v=413"></script>
-  <script src="naga-generator-v44.js?v=413"></script>
-  <script src="comment-tools-v274.js?v=413"></script>
-  <script src="mobile-comments-v316.js?v=413"></script>
-  <script src="comment-selection-v321.js?v=413"></script>
-  <script src="comment-composer-v324.js?v=413"></script>
-  <script src="inline-comment-v322.js?v=413"></script>
-  <script src="naga-board-state-v248.js?v=413"></script>
-  <script src="naga-board-v248.js?v=413"></script>
-  <script src="call-choices-v346.js?v=413"></script>
-  <script src="reaction-search-v356.js?v=413"></script>
-  <script src="study-model-v351.js?v=413"></script>
-  <script src="answer-flow-v368.js?v=413"></script>
-  <script src="hand-tray-v379.js?v=413"></script>
-  <script src="naga-loss-v382.js?v=413"></script>
-  <script src="miai-v389.js?v=413"></script>
-  <script src="miai-view-v390.js?v=413"></script>
-  <script src="dora-sheen-v333.js?v=413"></script>
-  <script src="sound-v342.js?v=413"></script>
-  <script src="hand-mask-v237.js?v=413"></script>
-  <script src="menu-sections-v239.js?v=413"></script>
-  <script src="workspace-ui-v240.js?v=413"></script>
-  <script src="generation-confirm-v241.js?v=413"></script>
-  <script src="collection-deletion-v244.js?v=413"></script>
-  <script src="collection-managers-v290.js?v=413"></script>
+  <script src="supabase-sync-v48.js?v=414"></script>
+  <script src="drill-ux-v44.js?v=414"></script>
+  <script src="notifications-v314.js?v=414"></script>
+  <script src="navigation-v234.js?v=414"></script>
+  <script src="book-builder-v235.js?v=414"></script>
+  <script src="library-order-v215.js?v=414"></script>
+  <script src="content-dates-v246.js?v=414"></script>
+  <script src="question-header-v250.js?v=414"></script>
+  <script src="library-v214.js?v=414"></script>
+  <script src="collection-admin-v328.js?v=414"></script>
+  <script src="standard-reactions-v329.js?v=414"></script>
+  <script src="naga-generator-v44.js?v=414"></script>
+  <script src="comment-tools-v274.js?v=414"></script>
+  <script src="mobile-comments-v316.js?v=414"></script>
+  <script src="comment-selection-v321.js?v=414"></script>
+  <script src="comment-composer-v324.js?v=414"></script>
+  <script src="inline-comment-v322.js?v=414"></script>
+  <script src="naga-board-state-v248.js?v=414"></script>
+  <script src="naga-board-v248.js?v=414"></script>
+  <script src="call-choices-v346.js?v=414"></script>
+  <script src="reaction-search-v356.js?v=414"></script>
+  <script src="study-model-v351.js?v=414"></script>
+  <script src="answer-flow-v368.js?v=414"></script>
+  <script src="hand-tray-v379.js?v=414"></script>
+  <script src="naga-loss-v382.js?v=414"></script>
+  <script src="miai-v389.js?v=414"></script>
+  <script src="miai-view-v390.js?v=414"></script>
+  <script src="dora-sheen-v333.js?v=414"></script>
+  <script src="sound-v342.js?v=414"></script>
+  <script src="hand-mask-v237.js?v=414"></script>
+  <script src="menu-sections-v239.js?v=414"></script>
+  <script src="workspace-ui-v240.js?v=414"></script>
+  <script src="generation-confirm-v241.js?v=414"></script>
+  <script src="collection-deletion-v244.js?v=414"></script>
+  <script src="collection-managers-v290.js?v=414"></script>
   <script>
     const APP_ID = "naga-nanikiru";
     const APP_BASE_PATH = "/naga-nanikiru/";
-    const APP_VERSION = 413;
+    const APP_VERSION = 414;
     const storageKey = (name) => `${APP_ID}:${name}`;
     const DEFAULT_COLLECTION_SLUG = "906571ede3684fa9b3d3e10e";
     const SCENE = {
@@ -1736,7 +1737,13 @@
       return `<div class="comment-entry${editingClass}" data-comment-id="${escapeHtml(commentId)}"><div class="comment-card-meta"><time class="comment-time" datetime="${escapeHtml(message.createdAt)}">${formatCommentTime(message.createdAt)}</time>${commentActionMarkupV75(message)}</div>${message.content ? `<div class="comment-body">${formatCommentContent(message.content, message.embeds)}</div>` : ""}${renderCommentEmbedPlaceholdersV96(message)}${(message.attachments || []).map(renderCommentAttachmentV242).join("")}${renderReactionBarV208("comment", commentId)}</div>`;
     }
 
+    // V414: the comment count on the toolbar's コメント button.
+    function syncCommentPeekCountV414() {
+      const count = document.getElementById("commentPeekCountV414");
+      if (count) count.textContent = state.comments.length ? String(state.comments.length) : "";
+    }
     function renderComments({ scrollToBottom = false } = {}) {
+      syncCommentPeekCountV414();
       const list = document.getElementById("commentsScroll");
       renderQuestionReactionSectionV208();
       const messages = state.comments.filter(message => message.showInComments !== false && (message.content || message.attachments?.length || message.embeds?.length));
@@ -2657,6 +2664,7 @@
         // affect the owner / administrators, or change nothing visible, are listed here instead.
         const APP_UNANNOUNCED_RELEASES_V378 = Object.freeze([362, 364, 365, 367, 371, 372, 377, 378, 409]);
         const APP_ANNOUNCEMENTS_V66 = [
+          {"version":414,"date":"2026-12-29","publishedAt":"2026-12-29T09:00:00.000Z","title":"問題画面から問題一覧へ移動でき、解かずにコメントも読めます","body":"問題画面の上の行を大きなボタンにし、「問題一覧」から一覧へ移動できるようにしました。また、ツールバーの「コメント」ボタン（数字はコメント数）で、解かずにコメント解説を読めます。"},
           {"version":413,"date":"2026-12-28","publishedAt":"2026-12-28T22:00:00.000Z","title":"副露の不一致も「判定に使うAI」とMiaiの損失で抽出します","body":"問題作成で、鳴き・スルーの判断は「判定に使うAI」すべての推奨と違う局面だけを抽出するようにしました。Miaiで解析した対局では、「小さなミスまで」〜「大悪手だけ」の段階に合わせて、Miaiが見積もった副露の損失でも絞り込みます。"},
           {"version":412,"date":"2026-12-28","publishedAt":"2026-12-28T20:00:00.000Z","title":"MiAiボタンから開いた局を、MiAiで検討できるようにしました","body":"回答画面の「MiAi」ボタンで開いた局が、MiAiで「この牌譜は記録の形式に誤りがある」と表示され検討できない不具合を直しました。"},
           {"version":411,"date":"2026-12-28","publishedAt":"2026-12-28T18:00:00.000Z","title":"損失0も表示し、既存のMiAi問題からもMiAiへ移動できます","body":"推奨一覧の損失は、0のときも「0.00pt」と表示するようにしました。また、これまでにMiAiで解析して作った問題にも、MiAiの検討画面を開く「MiAi」ボタンが出るようにしました。リーチ判断の既存の問題も、リーチ・ダマ別の損失で判定します。"},
@@ -5977,7 +5985,7 @@
         if (!state.revealed) {
           clearQuestionPollStatsV110();
           answerStrip.hidden = true;
-          commentsPanel.hidden = notificationCommentQuestionV314 !== String(questionsV16[currentQuestionIndexV16]?.serverQuestionId || "") || !notificationCommentQuestionV314;
+          commentsPanel.hidden = !state.commentPeekV414 && (notificationCommentQuestionV314 !== String(questionsV16[currentQuestionIndexV16]?.serverQuestionId || "") || !notificationCommentQuestionV314);
           if (!commentsPanel.hidden) renderComments();
           setNextButtonState(true);
           renderChoiceScoreV16();
@@ -6569,13 +6577,15 @@
         state.riichi = false;
         state.commentComposerOpen = false;
         state.commentEditingId = null;
+        state.commentPeekV414 = false;
         document.getElementById("commentInput").value = "";
         setReactionContextV208();
         const breadcrumb = document.getElementById("questionBreadcrumb");
         if (breadcrumb) {
           const session = activeSessionV44();
           const location = session ? sessionModeLabelV44(session.mode) : "問題一覧";
-          breadcrumb.innerHTML = `<button type="button" class="question-breadcrumb-button-v234" data-question-shelf>本棚</button> › ${escapeHtml(collectionDisplayNameV101())} › <button type="button" class="question-breadcrumb-button-v234" data-question-home>この本の学習</button> › ${escapeHtml(location)}`;
+          // V414: larger, clearly clickable steps, and 問題一覧 always opens the book's question list.
+          breadcrumb.innerHTML = `<button type="button" class="question-breadcrumb-button-v234" data-question-shelf>本棚</button><span class="question-breadcrumb-sep-v414">›</span><span class="question-breadcrumb-book-v414">${escapeHtml(collectionDisplayNameV101())}</span><span class="question-breadcrumb-sep-v414">›</span><button type="button" class="question-breadcrumb-button-v234" data-question-home>この本の学習</button><span class="question-breadcrumb-sep-v414">›</span><button type="button" class="question-breadcrumb-button-v234" data-question-list>問題一覧</button>${session ? `<span class="question-breadcrumb-mode-v414">（${escapeHtml(location)}中）</span>` : ""}`;
         }
         questionHeaderV250.render(question.number, questionTypeV44(question));
         document.getElementById("questionCreatedDateV246").innerHTML = questionCreatedMarkupV246(question);
@@ -6601,6 +6611,7 @@
         const miaiReviewUrl = window.MinkiruMiaiViewV390.reviewUrl(SCENE);
         if (miaiSourceLink) { miaiSourceLink.hidden = !miaiReviewUrl; miaiSourceLink.href = miaiReviewUrl || "#"; }
         document.getElementById("currentManageButton").hidden = !canDeleteQuestionV47(question);
+        syncCommentPeekCountV414();
         syncThreadLinkV222(SCENE);
         renderImportQuestionButtonV115();
         const jsonBoardHost = document.getElementById("jsonBoardV248");
@@ -10057,6 +10068,7 @@
           }));
           const base = (SCENE.comments || []).map(message => ({ ...message, attachments: [...(message.attachments || [])] }));
           state.comments = [...base, ...converted];
+          syncCommentPeekCountV414();
           syncQuestionCommentTagsV270(question);
           if (canLoadReactions && reactionsResult.status === "fulfilled") {
             state.reactionEnabled = true;
@@ -10192,9 +10204,20 @@
           renderMenuCardsV16();
         }));
         document.getElementById("menuButton").addEventListener("click", returnFromQuestionV256);
+        // V414: read the comment explanations without answering first.
+        document.getElementById("commentPeekButtonV414")?.addEventListener("click", () => {
+          const panel = document.getElementById("commentsPanel");
+          if (!state.revealed) {
+            state.commentPeekV414 = true;
+            panel.hidden = false;
+            renderComments();
+          }
+          panel.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
         document.getElementById("questionBreadcrumb").addEventListener("click", event => {
           if (event.target.closest("[data-question-shelf]")) showMenuV16("collections");
           else if (event.target.closest("[data-question-home]")) showMenuV16("today");
+          else if (event.target.closest("[data-question-list]")) showMenuV16("my");
         });
         document.getElementById("menuRangeAllButton").addEventListener("click", () => { void setMenuRangeV137("all"); });
         document.getElementById("menuRangePreviousButton").addEventListener("click", () => moveMenuRangeV137(-1));

@@ -44,8 +44,9 @@
    39. 生徒の進捗の自分の行（student-self-v377）
    40. NAGAの損失評価（naga-loss-v382）
    41. MiAi解析（miai-v389）
-   42. デザイン刷新（design-v379）
-   43. スマホの手牌トレイ（hand-tray-v379）
+   42. 問題画面の上の行・コメントボタン（question-breadcrumb-v414）
+   43. デザイン刷新（design-v379）
+   44. スマホの手牌トレイ（hand-tray-v379）
 */
 /* ===== index-inline ｜ 土台：色・文字・画面全体・問題画面・コメントの基本 ===== */
 
@@ -11228,6 +11229,24 @@ html[data-theme] .page.menu-active #menuPanel .student-row.is-self-v377 { border
 .miai-prob-v390, .miai-loss-v390 { text-align: right; white-space: nowrap; }
 .miai-loss-v390 { color: #b5402f; font-weight: 700; }
 .miai-note-v390 { margin: 0; color: var(--mk-muted, #67717a); font-size: 11px; line-height: 1.5; }
+
+/* ===== question-breadcrumb-v414 ｜ 問題画面の上の行・コメントボタン ===== */
+/* V414: larger, button-like steps so 本棚 / この本の学習 / 問題一覧 read as places to go. */
+.page:not(.menu-active) #questionBreadcrumb { display: flex; align-items: center; gap: 4px; font-size: 14px; letter-spacing: normal; color: var(--muted, #b9c4d0); }
+.page:not(.menu-active) #questionBreadcrumb .question-breadcrumb-button-v234 { flex: none; padding: 4px 10px; border: 1px solid rgba(255, 219, 125, .55); border-radius: 999px; background: rgba(255, 219, 125, .08); color: var(--gold); font-weight: 800; text-decoration: none; cursor: pointer; }
+.page:not(.menu-active) #questionBreadcrumb .question-breadcrumb-button-v234:hover { background: rgba(255, 219, 125, .2); }
+html[data-theme="light"] .page:not(.menu-active) #questionBreadcrumb { color: #4b5560; }
+html[data-theme="light"] .page:not(.menu-active) #questionBreadcrumb .question-breadcrumb-button-v234 { border-color: #2f6f8f; background: #eaf4f8; color: #164862; }
+html[data-theme="light"] .page:not(.menu-active) #questionBreadcrumb .question-breadcrumb-button-v234:hover { background: #d3e9f2; }
+.question-breadcrumb-sep-v414 { flex: none; opacity: .6; }
+.question-breadcrumb-book-v414 { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
+.question-breadcrumb-mode-v414 { flex: none; font-size: 13px; }
+.comment-peek-count-v414 { min-width: 1.4em; padding: 0 5px; border-radius: 999px; background: #c9952f; color: #1b1406; font-size: 12px; line-height: 1.5; text-align: center; }
+.comment-peek-count-v414:empty { display: none; }
+@media (max-width: 700px) {
+  .page:not(.menu-active) #questionBreadcrumb { font-size: 13px; }
+  .page:not(.menu-active) #questionBreadcrumb .question-breadcrumb-button-v234 { padding: 3px 8px; }
+}
 
 /* ===== design-v379 ｜ デザイン刷新（色・文字・ボタン・カード） ===== */
 /* V379: one design language on top of the accumulated feature styles.
