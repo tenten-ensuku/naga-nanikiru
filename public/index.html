@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" type="image/png" sizes="32x32" href="/naga-nanikiru/icons/favicon-32.png?v=414">
-  <link rel="apple-touch-icon" sizes="180x180" href="/naga-nanikiru/icons/apple-touch-icon-180.png?v=414">
-  <link rel="manifest" href="/naga-nanikiru/manifest.webmanifest?v=414">
+  <link rel="icon" type="image/png" sizes="32x32" href="/naga-nanikiru/icons/favicon-32.png?v=415">
+  <link rel="apple-touch-icon" sizes="180x180" href="/naga-nanikiru/icons/apple-touch-icon-180.png?v=415">
+  <link rel="manifest" href="/naga-nanikiru/manifest.webmanifest?v=415">
   <title>みん切る｜みんなの何切る問題集</title>
   <link rel="preload" as="image" href="assets/loading-screen-v243.png" fetchpriority="high">
   <meta name="description" content="みん切るは、NAGA URLから問題をつくり、解いて、仲間と共有できる麻雀学習アプリです。">
   <meta name="theme-color" content="#f3f6f7">
-  <script src="theme-v259.js?v=414"></script>
+  <script src="theme-v259.js?v=415"></script>
   <meta property="og:type" content="website">
   <meta property="og:title" content="みん切る｜みんなの何切る問題集">
   <meta property="og:description" content="みん切るは、NAGA URLから問題をつくり、解いて、仲間と共有できる麻雀学習アプリです。">
@@ -65,7 +65,7 @@
           } else if (source) file = "external";
         } catch { /* Source metadata may be unavailable. */ }
         const position = value => Number.isSafeInteger(Number(value)) && Number(value) > 0 ? Number(value) : 0;
-        return `確認コード：V414 / ${kind} / ${name} / ${file}:${position(line)}:${position(column)}`;
+        return `確認コード：V415 / ${kind} / ${name} / ${file}:${position(line)}:${position(column)}`;
       };
       const showStatus = () => {
         const status = document.getElementById("startupStatusV236");
@@ -109,8 +109,8 @@
       };
     })();
   </script>
-  <link rel="stylesheet" href="app.css?v=414">
-  <script defer src="theme-quick-v295.js?v=414"></script>
+  <link rel="stylesheet" href="app.css?v=415">
+  <script defer src="theme-quick-v295.js?v=415"></script>
 </head>
 <body class="auth-gate-open">
   <section class="startup-screen-v236" id="startupScreenV236" aria-label="みん切るを準備中">
@@ -218,7 +218,8 @@
           </div>
           <div class="menu-active-filters" id="menuActiveFilters" aria-live="polite" hidden></div>
          </div>
-         <div class="menu-list-header" id="menuListHeader" aria-hidden="true"><span title="問題のタイトル">問題</span><span title="コメント数と、多いリアクション上位3つ・合計" data-social-head-v376 hidden>反応</span><span title="直近3回の採点履歴。左端が最新">最近の成績</span><span title="この問題集でのログインユーザー個人のお気に入り">お気に入り</span></div>
+         <div class="book-grid-v415" id="bookGridV415" hidden></div>
+         <div class="menu-list-header" id="menuListHeader" aria-hidden="true"><span title="問題のタイトル">問題</span><span title="コメント数と、多いリアクション上位3つ・合計" data-social-head-v376 hidden>反応</span><span title="直近の採点結果。2回以上解いた問題は回数も表示">直近の成績</span><span title="この問題集でのログインユーザー個人のお気に入り">お気に入り</span></div>
         <div class="menu-grid" id="menuGrid"></div>
         <div class="menu-load-more" id="menuLoadMore" hidden></div>
         <div class="menu-empty" id="menuEmpty" hidden></div>
@@ -227,6 +228,7 @@
     <header class="header">
       <div>
         <p class="eyebrow" id="questionBreadcrumb">問題集 › 最近の回答履歴</p>
+        <p class="question-kind-v415" id="questionKindV415"></p>
         <p class="question-created-v246" id="questionCreatedDateV246"></p>
       </div>
       <div class="version" id="versionLabel"></div>
@@ -237,7 +239,7 @@
       <h1 id="questionPageTitle" aria-label="何切る？"><button class="question-step-v373" id="questionPrevV373" type="button" data-question-step="-1" aria-label="前の問題" title="前の問題">‹</button><span class="question-title-picker-v250" title="問題番号を選んで移動"><span id="questionTitleNumberV250" aria-hidden="true">問題</span><span class="question-title-chevron-v250" aria-hidden="true">▾</span><select id="questionSelect" aria-label="問題を選ぶ"></select></span><button class="question-step-v373" id="questionNextV373" type="button" data-question-step="1" aria-label="次の問題" title="次の問題">›</button><span id="questionTitleTypeV250">何切る？</span></h1>
       <label class="model-control" title="正誤判定に使うNAGAモデルを選びます"><span class="sr-only">正誤基準</span><select id="modelSelect" aria-label="正誤判定基準"></select></label>
       <a class="source-link source-link-v406" id="nagaSourceLink" href="#" target="_blank" rel="noopener noreferrer" aria-label="NAGAの解析画面で開く" title="NAGAの解析画面（この局面）を別タブで開きます"><b class="source-badge-v406 is-naga" aria-hidden="true">NAGA</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6m0-6L10 14M10 5H5v14h14v-5"/></svg></a><a class="source-link source-link-v406" id="miaiSourceLinkV406" href="#" target="_blank" rel="noopener noreferrer" aria-label="MiAiの検討画面で開く" title="MiAiの検討画面をこの局の牌譜で開きます。「★あなた」とモデルを選んで「検討する」を押してください" hidden><b class="source-badge-v406 is-miai" aria-hidden="true">MiAi</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6m0-6L10 14M10 5H5v14h14v-5"/></svg></a>
-      <button class="import-question-button comment-peek-button-v414" id="commentPeekButtonV414" type="button" aria-label="コメント解説を見る" title="解かずに、この問題のコメント解説を表示します（回答の前に見ると答えがわかることがあります）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>コメント</span><b class="comment-peek-count-v414" id="commentPeekCountV414"></b></button>
+      <button class="import-question-button comment-peek-button-v414" id="commentPeekButtonV414" type="button" aria-label="コメント解説を見る" title="解かずに、この問題のコメント解説を表示します（回答の前に見ると答えがわかることがあります）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>コメント</span><b class="comment-peek-count-v414" id="commentPeekCountV414"></b><b class="comment-unread-v415" id="commentUnreadV415" hidden></b></button>
       <button class="import-question-button" id="importQuestionButton" type="button" aria-label="別の問題集にインポート" title="この問題を、自分が問題を追加できる問題集へコピーします" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H4v14h3m1-9h12v13H8zM11 13h6m-6 4h4"/></svg><span>インポート</span></button>
       <button class="menu-button" id="menuButton" type="button" aria-label="問題一覧へ戻る" title="この本の問題一覧へ戻ります"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6-6 6 6 6M4 12h16"/></svg><span class="question-toolbar-label-full sr-only">問題一覧へ戻る</span><span class="question-toolbar-label-short" aria-hidden="true">戻る</span></button>
       <button class="next-button" id="nextQuestionButton" type="button" title="現在の出題順に従って次の問題へ進みます" hidden>次の問題へ</button>
@@ -467,45 +469,45 @@
   </dialog>
 
   <script src="runtime-config.js"></script>
-  <script src="supabase-sync-v48.js?v=414"></script>
-  <script src="drill-ux-v44.js?v=414"></script>
-  <script src="notifications-v314.js?v=414"></script>
-  <script src="navigation-v234.js?v=414"></script>
-  <script src="book-builder-v235.js?v=414"></script>
-  <script src="library-order-v215.js?v=414"></script>
-  <script src="content-dates-v246.js?v=414"></script>
-  <script src="question-header-v250.js?v=414"></script>
-  <script src="library-v214.js?v=414"></script>
-  <script src="collection-admin-v328.js?v=414"></script>
-  <script src="standard-reactions-v329.js?v=414"></script>
-  <script src="naga-generator-v44.js?v=414"></script>
-  <script src="comment-tools-v274.js?v=414"></script>
-  <script src="mobile-comments-v316.js?v=414"></script>
-  <script src="comment-selection-v321.js?v=414"></script>
-  <script src="comment-composer-v324.js?v=414"></script>
-  <script src="inline-comment-v322.js?v=414"></script>
-  <script src="naga-board-state-v248.js?v=414"></script>
-  <script src="naga-board-v248.js?v=414"></script>
-  <script src="call-choices-v346.js?v=414"></script>
-  <script src="reaction-search-v356.js?v=414"></script>
-  <script src="study-model-v351.js?v=414"></script>
-  <script src="answer-flow-v368.js?v=414"></script>
-  <script src="hand-tray-v379.js?v=414"></script>
-  <script src="naga-loss-v382.js?v=414"></script>
-  <script src="miai-v389.js?v=414"></script>
-  <script src="miai-view-v390.js?v=414"></script>
-  <script src="dora-sheen-v333.js?v=414"></script>
-  <script src="sound-v342.js?v=414"></script>
-  <script src="hand-mask-v237.js?v=414"></script>
-  <script src="menu-sections-v239.js?v=414"></script>
-  <script src="workspace-ui-v240.js?v=414"></script>
-  <script src="generation-confirm-v241.js?v=414"></script>
-  <script src="collection-deletion-v244.js?v=414"></script>
-  <script src="collection-managers-v290.js?v=414"></script>
+  <script src="supabase-sync-v48.js?v=415"></script>
+  <script src="drill-ux-v44.js?v=415"></script>
+  <script src="notifications-v314.js?v=415"></script>
+  <script src="navigation-v234.js?v=415"></script>
+  <script src="book-builder-v235.js?v=415"></script>
+  <script src="library-order-v215.js?v=415"></script>
+  <script src="content-dates-v246.js?v=415"></script>
+  <script src="question-header-v250.js?v=415"></script>
+  <script src="library-v214.js?v=415"></script>
+  <script src="collection-admin-v328.js?v=415"></script>
+  <script src="standard-reactions-v329.js?v=415"></script>
+  <script src="naga-generator-v44.js?v=415"></script>
+  <script src="comment-tools-v274.js?v=415"></script>
+  <script src="mobile-comments-v316.js?v=415"></script>
+  <script src="comment-selection-v321.js?v=415"></script>
+  <script src="comment-composer-v324.js?v=415"></script>
+  <script src="inline-comment-v322.js?v=415"></script>
+  <script src="naga-board-state-v248.js?v=415"></script>
+  <script src="naga-board-v248.js?v=415"></script>
+  <script src="call-choices-v346.js?v=415"></script>
+  <script src="reaction-search-v356.js?v=415"></script>
+  <script src="study-model-v351.js?v=415"></script>
+  <script src="answer-flow-v368.js?v=415"></script>
+  <script src="hand-tray-v379.js?v=415"></script>
+  <script src="naga-loss-v382.js?v=415"></script>
+  <script src="miai-v389.js?v=415"></script>
+  <script src="miai-view-v390.js?v=415"></script>
+  <script src="dora-sheen-v333.js?v=415"></script>
+  <script src="sound-v342.js?v=415"></script>
+  <script src="hand-mask-v237.js?v=415"></script>
+  <script src="menu-sections-v239.js?v=415"></script>
+  <script src="workspace-ui-v240.js?v=415"></script>
+  <script src="generation-confirm-v241.js?v=415"></script>
+  <script src="collection-deletion-v244.js?v=415"></script>
+  <script src="collection-managers-v290.js?v=415"></script>
   <script>
     const APP_ID = "naga-nanikiru";
     const APP_BASE_PATH = "/naga-nanikiru/";
-    const APP_VERSION = 414;
+    const APP_VERSION = 415;
     const storageKey = (name) => `${APP_ID}:${name}`;
     const DEFAULT_COLLECTION_SLUG = "906571ede3684fa9b3d3e10e";
     const SCENE = {
@@ -1741,6 +1743,7 @@
     function syncCommentPeekCountV414() {
       const count = document.getElementById("commentPeekCountV414");
       if (count) count.textContent = state.comments.length ? String(state.comments.length) : "";
+      window.MinkiruCommentUnreadV415?.sync();
     }
     function renderComments({ scrollToBottom = false } = {}) {
       syncCommentPeekCountV414();
@@ -1749,6 +1752,8 @@
       const messages = state.comments.filter(message => message.showInComments !== false && (message.content || message.attachments?.length || message.embeds?.length));
       const groups = mergeCommentGroupsV65(messages);
       window.syncQuestionCommentCountV376?.(state.reactionQuestionId, messages.length);
+      // V415: comments on screen count as seen, so the unread badge goes away.
+      if (state.revealed || state.commentPeekV414 || !document.getElementById("commentsPanel")?.hidden) window.MinkiruCommentUnreadV415?.seen(messages.length);
       window.MinkiruInlineCommentV322?.beforeRender();
       list.innerHTML = groups.map(group => {
         const authorClass = commentAuthorColorV65(group.author);
@@ -2664,6 +2669,7 @@
         // affect the owner / administrators, or change nothing visible, are listed here instead.
         const APP_UNANNOUNCED_RELEASES_V378 = Object.freeze([362, 364, 365, 367, 371, 372, 377, 378, 409]);
         const APP_ANNOUNCEMENTS_V66 = [
+          {"version":415,"date":"2026-12-30","publishedAt":"2026-12-30T12:00:00.000Z","title":"問題一覧を200マスで見られるようにしました","body":"問題一覧の上に、本のすべての問題をマス目で並べました。マスの色は直近の結果（◎〇△×・未回答）で、今の問題は金色の枠で囲みます。解いた数と残りの数も一目で分かります。まだ見ていない新しいコメントがある問題には、赤い丸で件数を出します（この端末で見た分が消えます）。今までの行の一覧は「詳しく表示」で切り替えられ、成績は直近1回だけを表示します。問題を開いたときの「打牌判断」などの種類は、上の行に小さく表示します。"},
           {"version":414,"date":"2026-12-29","publishedAt":"2026-12-29T09:00:00.000Z","title":"問題画面から問題一覧へ移動でき、解かずにコメントも読めます","body":"問題画面の上の行を大きなボタンにし、「問題一覧」から一覧へ移動できるようにしました。また、ツールバーの「コメント」ボタン（数字はコメント数）で、解かずにコメント解説を読めます。"},
           {"version":413,"date":"2026-12-28","publishedAt":"2026-12-28T22:00:00.000Z","title":"副露の不一致も「判定に使うAI」とMiaiの損失で抽出します","body":"問題作成で、鳴き・スルーの判断は「判定に使うAI」すべての推奨と違う局面だけを抽出するようにしました。Miaiで解析した対局では、「小さなミスまで」〜「大悪手だけ」の段階に合わせて、Miaiが見積もった副露の損失でも絞り込みます。"},
           {"version":412,"date":"2026-12-28","publishedAt":"2026-12-28T20:00:00.000Z","title":"MiAiボタンから開いた局を、MiAiで検討できるようにしました","body":"回答画面の「MiAi」ボタンで開いた局が、MiAiで「この牌譜は記録の形式に誤りがある」と表示され検討できない不具合を直しました。"},
@@ -6588,6 +6594,7 @@
           breadcrumb.innerHTML = `<button type="button" class="question-breadcrumb-button-v234" data-question-shelf>本棚</button><span class="question-breadcrumb-sep-v414">›</span><span class="question-breadcrumb-book-v414">${escapeHtml(collectionDisplayNameV101())}</span><span class="question-breadcrumb-sep-v414">›</span><button type="button" class="question-breadcrumb-button-v234" data-question-home>この本の学習</button><span class="question-breadcrumb-sep-v414">›</span><button type="button" class="question-breadcrumb-button-v234" data-question-list>問題一覧</button>${session ? `<span class="question-breadcrumb-mode-v414">（${escapeHtml(location)}中）</span>` : ""}`;
         }
         questionHeaderV250.render(question.number, questionTypeV44(question));
+        renderQuestionKindV415(question);
         document.getElementById("questionCreatedDateV246").innerHTML = questionCreatedMarkupV246(question);
         clearCommentDraftV68();
         syncCommentComposerV75();
@@ -6850,8 +6857,8 @@
           if (resume) document.getElementById("resumeSessionNote").textContent = `${Number(resume.cursor || 0) + 1} / ${resume.questionKeys.length} から再開`;
         }
         document.getElementById("menuFilters").hidden = true;
-        document.getElementById("menuListHeader").hidden = !listView;
-        document.getElementById("menuListHeader").setAttribute("aria-hidden", String(!listView));
+        document.getElementById("menuListHeader").hidden = !listView || bookListModeV415 === "grid";
+        document.getElementById("menuListHeader").setAttribute("aria-hidden", String(!listView || bookListModeV415 === "grid"));
         renderCommentTagSearchV270();
         renderMenuRangeControlsV137();
         renderMenuTypeFiltersV83();
@@ -8078,9 +8085,121 @@
         if (cell) cell.hidden = !on;
       }
 
+      // V415: the question list as a grid of up to 200 squares, coloured by the latest result,
+      // with a red count for comments this device has not seen yet.
+      const BOOK_LIST_MODE_KEY_V415 = "minkiru:book-list-mode-v415";
+      const COMMENT_SEEN_KEY_V415 = "minkiru:comment-seen-v415";
+      let bookListModeV415 = (() => { try { return window.localStorage.getItem(BOOK_LIST_MODE_KEY_V415) === "list" ? "list" : "grid"; } catch { return "grid"; } })();
+      let bookUnreadOnlyV415 = false;
+      let commentSeenStoreV415 = (() => { try { const value = JSON.parse(window.localStorage.getItem(COMMENT_SEEN_KEY_V415) || "{}"); return value && typeof value === "object" ? value : {}; } catch { return {}; } })();
+      let commentSeenDirtyV415 = false;
+      function commentSeenBucketV415() {
+        const slug = String(sharedCollectionV46?.share_slug || "local");
+        if (!commentSeenStoreV415[slug] || typeof commentSeenStoreV415[slug] !== "object") commentSeenStoreV415[slug] = {};
+        return commentSeenStoreV415[slug];
+      }
+      function saveCommentSeenV415() {
+        if (!commentSeenDirtyV415) return;
+        commentSeenDirtyV415 = false;
+        try { window.localStorage.setItem(COMMENT_SEEN_KEY_V415, JSON.stringify(commentSeenStoreV415)); } catch {}
+      }
+      // A question seen for the first time on this device starts with no badge, so existing comments never all turn red.
+      function unreadCommentCountV415(question) {
+        const count = question?.commentCountV376;
+        if (!Number.isSafeInteger(count)) return 0;
+        const bucket = commentSeenBucketV415();
+        const key = questionKeyV16(question);
+        const seen = bucket[key];
+        if (!Number.isSafeInteger(seen) || seen > count) {
+          bucket[key] = count;
+          commentSeenDirtyV415 = true;
+          return 0;
+        }
+        return count - seen;
+      }
+      function markCommentsSeenV415(question, visible = 0) {
+        if (!question) return;
+        const count = Math.max(Number.isSafeInteger(question.commentCountV376) ? question.commentCountV376 : 0, Number(visible) || 0);
+        const bucket = commentSeenBucketV415();
+        const key = questionKeyV16(question);
+        if (bucket[key] === count) return;
+        bucket[key] = count;
+        commentSeenDirtyV415 = true;
+        saveCommentSeenV415();
+      }
+      window.MinkiruCommentUnreadV415 = {
+        sync() {
+          const badge = document.getElementById("commentUnreadV415");
+          const question = questionsV16[currentQuestionIndexV16];
+          if (!badge) return;
+          const count = question ? unreadCommentCountV415(question) : 0;
+          saveCommentSeenV415();
+          badge.hidden = !count;
+          badge.textContent = count > 99 ? "99+" : String(count);
+          badge.setAttribute("aria-label", `新しいコメント${count}件`);
+        },
+        seen(visible) {
+          markCommentsSeenV415(questionsV16[currentQuestionIndexV16], visible);
+          this.sync();
+        }
+      };
+      function answerTimesV415(question) {
+        const key = questionKeyV16(question);
+        return (userStateV16.answerHistory || []).filter(entry => entry?.questionKey === key && entry.scoreMark).length;
+      }
+      function renderQuestionKindV415(question) {
+        const node = document.getElementById("questionKindV415");
+        if (!node) return;
+        node.textContent = questionTypeV44(question);
+      }
+      function renderBookGridV415(entries) {
+        const paging = sharedQuestionPagingIsCurrentV177();
+        if (bookListModeV415 === "grid" && paging && !sharedQuestionPagingV177.allLoaded) {
+          void ensureSharedQuestionIndexAllV177();
+          return `<p class="book-grid-loading-v415" role="status">${sharedQuestionPagingV177.error ? "問題を読み込めませんでした。ページを再読み込みしてください。" : "マス目を読み込んでいます…"}</p>`;
+        }
+        const all = learningScopeQuestionsV184().filter(isPlayableV16).sort((a, b) => menuQuestionSortKeyV99(a) - menuQuestionSortKeyV99(b));
+        const latest = learningLatestAnswersV189();
+        const times = new Map();
+        for (const entry of userStateV16.answerHistory || []) if (entry?.questionKey && entry.scoreMark) times.set(entry.questionKey, (times.get(entry.questionKey) || 0) + 1);
+        const matching = new Set(entries.map(({ question }) => questionKeyV16(question)));
+        const counts = { "is-excellent": 0, "is-safe": 0, "is-review": 0, "is-miss": 0 };
+        let unreadTotal = 0;
+        const current = questionsV16[currentQuestionIndexV16];
+        const currentKey = current ? questionKeyV16(current) : "";
+        const markLabels = { "is-excellent": "◎", "is-safe": "〇", "is-review": "△", "is-miss": "×" };
+        const cells = all.map(question => {
+          const key = questionKeyV16(question);
+          const index = questionIndexByKeyV44(key);
+          const mark = normalizeScoreMarkV159(latest.get(key)?.scoreMark);
+          const tone = mark ? menuScoreMarkClassV63(mark) : "";
+          if (tone) counts[tone] += 1;
+          const unread = unreadCommentCountV415(question);
+          unreadTotal += unread;
+          const solved = times.get(key) || 0;
+          const comments = Number.isSafeInteger(question.commentCountV376) ? question.commentCountV376 : 0;
+          const label = `問題${question.number}：${mark ? `直近 ${mark}` : "未回答"}${solved > 1 ? `・${solved}回解いた` : ""}${comments ? `・コメント${comments}件` : ""}${unread ? `・新しいコメント${unread}件` : ""}`;
+          const classes = ["book-cell-v415", tone || "is-unanswered", key === currentKey ? "is-current" : "", matching.has(key) ? "" : "is-dim"].filter(Boolean).join(" ");
+          return `<button class="${classes}" type="button" data-question-index="${index}" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}"${key === currentKey ? ' aria-current="true"' : ""}>${escapeHtml(question.number)}${unread ? `<span class="comment-unread-v415 is-cell-v415" aria-hidden="true">${unread > 99 ? "99+" : unread}</span>` : comments ? '<span class="book-cell-comment-v415" aria-hidden="true"></span>' : ""}${solved > 1 ? `<span class="book-cell-times-v415" aria-hidden="true">${solved}</span>` : ""}</button>`;
+        }).join("");
+        const total = all.length;
+        const solvedCount = Object.values(counts).reduce((sum, value) => sum + value, 0);
+        const bar = Object.entries(counts).filter(([, value]) => value).map(([tone, value]) => `<i class="${tone}" style="width:${(value / Math.max(1, total) * 100).toFixed(2)}%"></i>`).join("");
+        const stat = (tone, text) => `<span class="book-grid-stat-v415"><b class="${tone}">${markLabels[tone]}</b>${counts[tone]}</span>`;
+        const modeButton = (mode, text) => `<button type="button" data-book-list-mode-v415="${mode}" aria-pressed="${bookListModeV415 === mode}"${bookListModeV415 === mode ? ' class="is-active"' : ""}>${text}</button>`;
+        const unreadButton = unreadTotal || bookUnreadOnlyV415
+          ? `<button class="book-grid-unread-v415${bookUnreadOnlyV415 ? " is-active" : ""}" type="button" data-book-unread-v415 aria-pressed="${bookUnreadOnlyV415}" title="新しいコメントがある問題だけを表示">新しいコメント<span class="comment-unread-v415">${unreadTotal > 99 ? "99+" : unreadTotal}</span></button>` : "";
+        const legend = bookListModeV415 === "grid" ? `<p class="book-grid-legend-v415"><span><i class="is-excellent"></i>◎</span><span><i class="is-safe"></i>〇</span><span><i class="is-review"></i>△</span><span><i class="is-miss"></i>×（直近の結果）</span><span><i class="is-unanswered"></i>未回答</span><span><i class="is-current"></i>今の問題</span><span><b class="comment-unread-v415">1</b>新しいコメント</span><span><i class="is-comment"></i>コメントあり</span><span>右下の数字＝解いた回数</span></p>` : "";
+        return `<section class="book-grid-panel-v415" aria-label="この本の進み具合"><div class="book-grid-summary-v415"><p class="book-grid-solved-v415"><strong>${solvedCount}</strong> / ${total}問 解いた</p><div class="book-grid-stats-v415">${stat("is-excellent")}${stat("is-safe")}${stat("is-review")}${stat("is-miss")}<span class="book-grid-stat-v415">残り${total - solvedCount}</span></div>${unreadButton}</div><div class="book-grid-bar-v415" aria-hidden="true">${bar}</div><div class="book-grid-tools-v415"><div class="book-grid-mode-v415" role="group" aria-label="一覧の表示">${modeButton("grid", "マス表示")}${modeButton("list", "詳しく表示")}</div></div>${bookListModeV415 === "grid" ? `${legend}<div class="book-grid-cells-v415">${cells}</div>${entries.length ? "" : '<p class="book-grid-empty-v415">この条件に合う問題はありません。</p>'}` : ""}</section>`;
+      }
+
       function renderMenuCardsV16() {
         syncSocialHeaderV376();
         const grid = document.getElementById("menuGrid");
+        const bookGridV415 = document.getElementById("bookGridV415");
+        if (bookGridV415) bookGridV415.hidden = true;
+        // The squares always cover the whole book, so the 1-100 / 101-200 page range does not apply to them.
+        if (menuViewV16 === "my" && bookListModeV415 === "grid" && menuRangeV60 !== "all" && (!sharedQuestionPagingIsCurrentV177() || sharedQuestionPagingV177.allLoaded)) menuRangeV60 = "all";
         renderQuestionDeletionNoticeV357(grid);
         const empty = document.getElementById("menuEmpty");
         const loadMore = document.getElementById("menuLoadMore");
@@ -8168,7 +8287,19 @@
           grid.innerHTML = '<div class="menu-placeholder">' + (sharedQuestionPagingV177.error ? '検索結果を読み込めませんでした。ページを再読み込みしてください。' : 'この問題集の条件を検索中…') + '</div>';
           return;
         }
-        const entries = menuFilteredQuestionsV80().map(question => ({ question, index: questionIndexByKeyV44(questionKeyV16(question)) })).filter(({ index }) => index >= 0);
+        const entries = menuFilteredQuestionsV80().map(question => ({ question, index: questionIndexByKeyV44(questionKeyV16(question)) })).filter(({ index }) => index >= 0)
+          .filter(({ question }) => !(menuViewV16 === "my" && bookUnreadOnlyV415) || unreadCommentCountV415(question) > 0);
+        if (menuViewV16 === "my" && bookGridV415) {
+          bookGridV415.innerHTML = renderBookGridV415(entries);
+          bookGridV415.hidden = false;
+          saveCommentSeenV415();
+          if (bookListModeV415 === "grid") {
+            grid.innerHTML = "";
+            grid.style.display = "none";
+            empty.hidden = true;
+            return;
+          }
+        }
         empty.hidden = entries.length > 0;
         empty.textContent = menuCommentTagV270 ? `「${menuCommentTagV270}」を含むコメントの問題は見つかりませんでした。` : menuFavoritesOnlyV137 ? "お気に入り登録した問題はまだありません。" : "出題できる問題がありません。";
         const visibleEntries = entries.length > MENU_RENDER_THRESHOLD_V119 ? entries.slice(0, menuRenderLimitV119) : entries;
@@ -8176,19 +8307,22 @@
         grid.innerHTML = visibleEntries.map(({ question, index }) => {
           const favorite = isFavoriteV16(question);
           const title = escapeHtml(question.title || `問題${question.number}`);
-          const scores = recentScoresV16(question).slice(0, 3);
+          const scores = recentScoresV16(question).slice(0, 1);
           const historyLabel = scores.length ? `直近${scores.length}回の採点履歴：${scores.map(entry => `${entry.scoreMark} ${entry.scoreLabel || scoreForQuestionV16(question, entry)?.label || "採点結果"}`).join("、")}` : "採点履歴はまだありません";
-          const history = Array.from({ length: 3 }, (_, slot) => {
+          // V415: the list shows only the latest result; every answer stays in the history and stats.
+          const timesV415 = answerTimesV415(question);
+          const history = Array.from({ length: 1 }, (_, slot) => {
             const entry = scores[slot];
             const position = slot === 0 ? "最新" : `${slot}回前`;
             return `<span class="menu-card-latest-mark book-list-history-slot-v281 ${entry ? menuScoreMarkClassV63(entry.scoreMark) : "is-pending"}${slot === 0 ? " is-latest" : ""}" title="${position}${entry ? "：" + escapeHtml(entry.scoreLabel || "採点結果") : "：履歴なし"}">${entry ? escapeHtml(entry.scoreMark) : ""}</span>`;
-          }).join("");
+          }).join("") + (timesV415 > 1 ? `<span class="book-list-times-v415" title="${timesV415}回解いた">${timesV415}回</span>` : "");
           const typeMetadata = questionTypeV44(question);
           const favoriteLabel = favorite ? `問題${question.number}のお気に入りを解除` : `問題${question.number}をお気に入りに追加`;
           const commentNoticeCount = commentNotificationCountForQuestionV65(question);
+          const unreadV415 = unreadCommentCountV415(question);
           const commentNotice = notificationBadgeMarkupV65(commentNoticeCount, `問題${question.number}の新着コメント${commentNoticeCount}件`, `data-menu-question-notification="${escapeHtml(questionKeyV16(question))}"`);
           const socialV376 = menuViewV16 === "my" ? questionSocialMarkupV376(question) : "";
-          return `<article class="menu-card${socialV376 ? " has-social-v376" : ""}"><button class="menu-card-open" type="button" data-question-index="${index}" title="問題${question.number}（${escapeHtml(typeMetadata)}）を開く"><span class="menu-card-heading"><span class="menu-card-title">${title}</span><span class="menu-card-meta">${escapeHtml(typeMetadata)}</span><span class="menu-card-notification">${commentNotice}</span><span class="question-created-v246">${questionCreatedMarkupV246(question, { label: false })}</span></span></button>${socialV376}<span class="menu-card-latest${scores.length ? "" : " is-empty"}" aria-label="${escapeHtml(historyLabel)}" title="${escapeHtml(historyLabel)}">${history}</span><span class="menu-card-actions-v357" role="group" aria-label="問題${escapeHtml(question.number)}の操作"><button class="menu-card-icon-action${favorite ? " is-active" : ""}" type="button" data-menu-action="favorite" data-question-index="${index}" aria-pressed="${favorite}" aria-label="${escapeHtml(favoriteLabel)}" title="${escapeHtml(favoriteLabel)}">${favorite ? "★" : "☆"}</button>${canDeleteQuestionV47(question) ? `<button class="menu-card-icon-action menu-card-delete-v357" type="button" data-menu-action="delete" data-question-index="${index}" aria-label="問題${escapeHtml(question.number)}を削除" title="この問題を削除">削除</button>` : ''}</span></article>`;
+          return `<article class="menu-card${socialV376 ? " has-social-v376" : ""}"><button class="menu-card-open" type="button" data-question-index="${index}" title="問題${question.number}（${escapeHtml(typeMetadata)}）を開く"><span class="menu-card-heading"><span class="menu-card-title">${title}</span><span class="menu-card-meta">${escapeHtml(typeMetadata)}</span><span class="menu-card-notification">${commentNotice}</span>${unreadV415 ? `<span class="comment-unread-v415 is-list-v415" aria-label="新しいコメント${unreadV415}件">${unreadV415 > 99 ? "99+" : unreadV415}</span>` : ""}<span class="question-created-v246">${questionCreatedMarkupV246(question, { label: false })}</span></span></button>${socialV376}<span class="menu-card-latest${scores.length ? "" : " is-empty"}" aria-label="${escapeHtml(historyLabel)}" title="${escapeHtml(historyLabel)}">${history}</span><span class="menu-card-actions-v357" role="group" aria-label="問題${escapeHtml(question.number)}の操作"><button class="menu-card-icon-action${favorite ? " is-active" : ""}" type="button" data-menu-action="favorite" data-question-index="${index}" aria-pressed="${favorite}" aria-label="${escapeHtml(favoriteLabel)}" title="${escapeHtml(favoriteLabel)}">${favorite ? "★" : "☆"}</button>${canDeleteQuestionV47(question) ? `<button class="menu-card-icon-action menu-card-delete-v357" type="button" data-menu-action="delete" data-question-index="${index}" aria-label="問題${escapeHtml(question.number)}を削除" title="この問題を削除">削除</button>` : ''}</span></article>`;
         }).join("");
       }
 
@@ -8305,6 +8439,7 @@
         renderMenuCardsV16();
         if (questionIndexByKeyV44(questionKeyV16(question)) === currentQuestionIndexV16) {
           questionHeaderV250.render(question.number, questionTypeV44(question));
+          renderQuestionKindV415(question);
           document.getElementById("nagaSourceLink").href = question.nagaUrl || "#";
           syncThreadLinkV222(question);
         }
@@ -10147,6 +10282,21 @@
           if (event.target.matches("[data-comment-search-input-v284]") && !event.isComposing && !event.target.value) applyCommentSearchV284("");
         });
         document.getElementById("menuPanel").addEventListener("click", handleMenuGridClickV16);
+        document.getElementById("bookGridV415")?.addEventListener("click", event => {
+          const mode = event.target.closest("[data-book-list-mode-v415]")?.dataset.bookListModeV415;
+          if (mode) {
+            bookListModeV415 = mode === "list" ? "list" : "grid";
+            try { window.localStorage.setItem(BOOK_LIST_MODE_KEY_V415, bookListModeV415); } catch {}
+            resetMenuRenderLimitV119();
+            renderMenuCardsV16();
+            return;
+          }
+          if (event.target.closest("[data-book-unread-v415]")) {
+            bookUnreadOnlyV415 = !bookUnreadOnlyV415;
+            resetMenuRenderLimitV119();
+            renderMenuCardsV16();
+          }
+        });
         document.getElementById("menuPanel").addEventListener("change", handleLearningSettingsChangeV189);
         document.getElementById("menuPanel").addEventListener("change", async event => {
           if (event.target.matches("[data-reaction-search-v356]")) {
