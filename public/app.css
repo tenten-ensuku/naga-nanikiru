@@ -46,8 +46,9 @@
    41. MiAi解析（miai-v389）
    42. 問題画面の上の行・コメントボタン（question-breadcrumb-v414）
    43. 問題一覧の200マス・新しいコメントの赤丸（book-grid-v415）
-   44. デザイン刷新（design-v379）
-   45. スマホの手牌トレイ（hand-tray-v379）
+   44. 学習ページへの統合・回答後のマス（study-grid-v416）
+   45. デザイン刷新（design-v379）
+   46. スマホの手牌トレイ（hand-tray-v379）
 */
 /* ===== index-inline ｜ 土台：色・文字・画面全体・問題画面・コメントの基本 ===== */
 
@@ -11310,6 +11311,38 @@ html[data-theme] .page:not(.menu-active) #questionPageTitle #questionTitleTypeV2
   .book-grid-cells-v415 { grid-template-columns: repeat(10, minmax(0, 1fr)); }
   .book-cell-v415 { font-size: 13px; }
 }
+
+/* ===== study-grid-v416 ｜ 学習ページへの統合・回答後のマス ===== */
+.question-grid-v416 { order: 6; grid-column: 1 / -1; min-width: 0; margin-top: 10px; }
+.question-grid-v416[hidden], .page.menu-active > .question-grid-v416 { display: none; }
+.question-grid-v416 .book-grid-panel-v415 { margin: 0; }
+/* PC split layout: the bottom row ("note" is empty because .below-note is hidden). */
+.page.desktop-split-layout:not(.menu-active) > .question-grid-v416 { grid-area: note; margin-top: 0; }
+.book-grid-panel-v415.is-compact-v416 .book-grid-summary-v415 { margin-bottom: 10px; }
+.question-grid-title-v416 { margin: 0; font-size: 15px; font-weight: 700; }
+.today-dashboard .book-grid-panel-v415 { margin-top: 14px; }
+.today-analysis-v416 { margin: 0 0 12px; border: 1px solid var(--mk-line, rgba(190,220,225,.22)); border-radius: 14px; }
+.today-analysis-v416 > summary { display: flex; align-items: baseline; gap: 10px; padding: 12px 14px; font-weight: 700; cursor: pointer; }
+.today-analysis-v416 > summary small { font-size: 12px; font-weight: 500; color: var(--mk-muted, #b5cbd1); }
+.today-analysis-v416[open] > summary { border-bottom: 1px solid var(--mk-line, rgba(190,220,225,.22)); }
+.today-analysis-v416 > .analysis-section { padding: 12px 14px; }
+.today-analysis-v416 .analysis-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.today-analysis-v416 .stat-card { display: grid; gap: 2px; padding: 12px; border: 1px solid var(--mk-line, rgba(190,220,225,.22)); border-radius: 10px; background: transparent; box-shadow: none; }
+.today-analysis-v416 .stat-card::after { content: none; }
+.today-analysis-v416 .stat-label { font-size: 13px; font-weight: 700; }
+.today-analysis-v416 .analysis-number-v281 { display: flex; align-items: baseline; gap: 4px; margin: 0; }
+.today-analysis-v416 .stat-value { font-size: 30px; font-weight: 700; line-height: 1.2; }
+.today-analysis-v416 .analysis-stat-note-v281, .today-analysis-v416 .analysis-section-heading-v281 > span, .today-analysis-v416 .analysis-type-v281 > span { font-size: 12px; color: var(--mk-muted, #b5cbd1); }
+.today-analysis-v416 .analysis-detail-v281 { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 10px 0; font-size: 13px; }
+.today-analysis-v416 .analysis-section-heading-v281 { display: flex; align-items: baseline; justify-content: space-between; }
+.today-analysis-v416 h3 { margin: 4px 0; font-size: 15px; }
+.today-analysis-v416 .analysis-breakdowns { display: grid; grid-template-columns: 1fr; gap: 0; }
+.today-analysis-v416 .analysis-breakdown { display: grid; grid-template-columns: 110px minmax(0, 1fr) 56px; align-items: center; gap: 10px; padding: 8px 0; background: none; border-radius: 0; }
+.today-analysis-v416 .analysis-breakdown + .analysis-breakdown { border-top: 1px solid var(--mk-line, rgba(190,220,225,.22)); }
+.today-analysis-v416 .analysis-breakdown strong { display: block; margin: 0; font-size: 14px; }
+.today-analysis-v416 .analysis-rate-track-v281 { display: block; height: 7px; overflow: hidden; border-radius: 6px; background: var(--mk-surface-2, rgba(127,127,127,.18)); }
+.today-analysis-v416 .analysis-rate-track-v281 > span { display: block; height: 100%; border-radius: inherit; background: #2f9e6a; }
+.today-analysis-v416 .analysis-rate-v281 { text-align: right; font-size: 20px; font-weight: 700; }
 
 /* ===== design-v379 ｜ デザイン刷新（色・文字・ボタン・カード） ===== */
 /* V379: one design language on top of the accumulated feature styles.

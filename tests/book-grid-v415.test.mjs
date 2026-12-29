@@ -8,12 +8,10 @@ const section = css.slice(css.indexOf("/* ===== book-grid-v415"), css.indexOf("/
 
 test("V415 question list shows the whole book as squares above the detailed list", () => {
   assert.match(html, /<div class="book-grid-v415" id="bookGridV415" hidden><\/div>\s*<div class="menu-list-header" id="menuListHeader"/);
-  assert.match(html, /function renderBookGridV415\(entries\)/);
+  assert.match(html, /function renderBookGridV415\(entries, \{ compact = false \} = \{\}\)/);
   assert.match(html, /data-book-list-mode-v415="\$\{mode\}"/);
   assert.match(html, /modeButton\("grid", "マス表示"\)\}\$\{modeButton\("list", "詳しく表示"\)/);
   assert.match(html, /解いた<\/p>/);
-  // The squares cover the whole book, not the 1-100 page range.
-  assert.match(html, /bookListModeV415 === "grid" && menuRangeV60 !== "all"[^\n]*menuRangeV60 = "all";/);
   assert.match(section, /grid-template-columns: repeat\(20, minmax\(0, 1fr\)\)/);
   assert.match(section, /@media \(max-width: 640px\)[^}]*\{[^}]*\}\s*\.book-grid-cells-v415 \{ grid-template-columns: repeat\(10, minmax\(0, 1fr\)\); \}/);
 });

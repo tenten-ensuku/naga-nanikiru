@@ -20,7 +20,7 @@ test('global navigation has four app-level destinations, not book analytics', ()
   assert.ok(nav);
   assert.deepEqual([...nav.matchAll(/data-menu-view="([^"]+)"/g)].map(row => row[1]), ['collections', 'today', 'generator', 'settings']);
   assert.match(html, /id="bookContextV234"/);
-  for (const view of ['today', 'my', 'analysis']) assert.match(html, new RegExp(`data-book-view="${view}"`));
+  assert.match(html, /data-book-view="today"/); // V416: 問題一覧・この本の成績 merged into 学習
 });
 
 test('generation never treats empty or revoked destinations as local storage', () => {

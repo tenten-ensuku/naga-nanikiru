@@ -15,9 +15,9 @@ test("V180 exposes the recent-history shell and synchronized release assets", as
     readFile(identityUrl, "utf8"),
   ]);
 
-  assert.match(html, /const APP_VERSION = 415;/);
-  assert.match(identity, /APP_VERSION = 415/);
-  assert.match(html, /<link rel="stylesheet" href="app\.css\?v=415">/);
+  assert.match(html, /const APP_VERSION = 416;/);
+  assert.match(identity, /APP_VERSION = 416/);
+  assert.match(html, /<link rel="stylesheet" href="app\.css\?v=416">/);
   assert.match(appCss(), /\.comment-form textarea \{ display: block; width: 100%; min-width: 0;/);
   assert.match(html, /data-menu-view="today"/);
   assert.match(html, /data-menu-view="today"[^>]*>[\s\S]*?<span>学ぶ<\/span>/);
@@ -155,7 +155,7 @@ test("V234 keeps the shared book context visible across book views and opens the
   assert.match(bookContext, /class="book-context-v234"[^>]*aria-label="選択中の問題集"/);
   assert.match(bookContext, /data-active-collection-name/);
   assert.match(bookContext, /data-open-collection-chooser>本棚へ/);
-  assert.deepEqual([...bookContext.matchAll(/data-book-view="([^"]+)"/g)].map(match => match[1]), ["today", "my", "analysis"]);
+  assert.deepEqual([...bookContext.matchAll(/data-book-view="([^"]+)"/g)].map(match => match[1]), ["today"]); // V416
   assert.doesNotMatch(html, /class="mobile-collection-context"/);
   assert.match(html, /function renderActiveCollectionContextV165\(/);
   assert.match(html, /function renderCollectionChooserV165\(/);
@@ -179,7 +179,7 @@ test("V166 puts basic sequence first, recommends sequential order, and shows ten
   assert.match(html, /sequentialOption\.textContent = isBasicSequence \? "順番（推奨）" : "順番"/);
   assert.match(html, /const sequentialCandidates = isBasicSequenceCollectionV163\(\)/);
   const recentView = html.match(/function renderRecentHistoryViewV180\([\s\S]*?function renderTodayViewV159\(/)?.[0] || "";
-  assert.match(recentView, /\.slice\(0, 10\)/);
+  assert.match(recentView, /today-analysis-v416/); // V416: the recent list became the squares and この本の成績
 });
 
 test("V167 styles the collection chooser as a three-column library with a silver basic-sequence card", async () => {

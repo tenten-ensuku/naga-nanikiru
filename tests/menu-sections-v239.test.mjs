@@ -25,10 +25,10 @@ function fixture() {
   return {api: context.window.MinkiruMenuV239, context, events, replacements, menu, summary, buttons};
 }
 test('V239 is an additive menu-only layer, with no external font or backend work', () => {
-  assert.match(html, /const APP_VERSION = 415;/);
-  assert.match(html, /<link rel="stylesheet" href="app\.css\?v=415">/);
+  assert.match(html, /const APP_VERSION = 416;/);
+  assert.match(html, /<link rel="stylesheet" href="app\.css\?v=416">/);
   { const order = cssSectionOrder(); assert.ok(order.indexOf("menu-polish-v238") >= 0 && order.indexOf("menu-polish-v238") < order.indexOf("menu-sections-v239")); }
-  assert.match(html, /menu-sections-v239\.js\?v=415/);
+  assert.match(html, /menu-sections-v239\.js\?v=416/);
   assert.doesNotMatch(css, /@import|@font-face|https?:|\.scene-frame|\.hand-mask|\.riichi|learning-header-progress-track/);
   assert.doesNotMatch(js, /fetch\(|localStorage|sessionStorage|NagaSupabase|XMLHttpRequest/);
 });
@@ -36,7 +36,7 @@ test('all three destinations remain together and management precedes the tab str
   const start = html.indexOf('id="bookContextV234"');
   const end = html.indexOf('<div class="menu-heading">', start);
   const book = html.slice(start, end);
-  assert.deepEqual([...book.matchAll(/data-book-view="([^"]+)"/g)].map(m => m[1]), ['today','my','analysis']);
+  assert.deepEqual([...book.matchAll(/data-book-view="([^"]+)"/g)].map(m => m[1]), ['today']); // V416: 問題一覧・この本の成績 merged into 学習
   assert.ok(book.indexOf('data-book-manage') < book.indexOf('class="book-tabs-v234"'));
   assert.match(book, /<details class="book-more-v239" id="bookActionsMenuV239" hidden>/);
   assert.match(book, /<summary aria-label="この本の操作"/);

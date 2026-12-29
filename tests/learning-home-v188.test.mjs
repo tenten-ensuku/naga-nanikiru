@@ -16,10 +16,10 @@ test("V210 keeps the learning actions usable and stable on desktop and mobile", 
     readFile(packageUrl, "utf8")
   ]);
 
-  assert.match(html, /const APP_VERSION = 415;/);
-  assert.match(identity, /APP_VERSION = 415/);
+  assert.match(html, /const APP_VERSION = 416;/);
+  assert.match(identity, /APP_VERSION = 416/);
   for (const asset of ["app\\.css", "supabase-sync-v48\\.js", "drill-ux-v44\\.js"]) {
-    assert.match(html, new RegExp(`${asset}\\?v=415`));
+    assert.match(html, new RegExp(`${asset}\\?v=416`));
   }
   assert.match(html, /問題集を変更する/);
   assert.doesNotMatch(html, /class="active-collection-label"/);
@@ -38,15 +38,15 @@ test("V210 keeps the learning actions usable and stable on desktop and mobile", 
   assert.doesNotMatch(sidebar, /data-menu-view="analysis"/);
   const bookContext = html.match(/<section[^>]*id="bookContextV234"[\s\S]*?<\/section>/)?.[0] || "";
   assert.match(bookContext, /data-active-collection-name/);
-  assert.match(bookContext, /data-book-view="my">問題一覧<\/button>/);
-  assert.match(bookContext, /data-book-view="analysis">この本の成績<\/button>/);
+  // V416: 問題一覧 and この本の成績 are merged into 学習.
+  assert.doesNotMatch(bookContext, /data-book-view="(?:my|analysis)"/);
   assert.doesNotMatch(sidebar, /data-menu-view="my"/);
 
   const learningView = html.match(/function renderRecentHistoryViewV180\([\s\S]*?\n      \/\/ 旧セッション/)?.[0] || "";
   for (const action of ["unanswered", "weak", "all"]) {
     assert.match(html, new RegExp(`renderLearningActionButtonV194\\(\\{ mode: "${action}"`));
   }
-  assert.match(learningView, /data-menu-jump="my"[\s\S]*data-menu-jump="favorites"/);
+  assert.match(learningView, /data-menu-jump="favorites"/); // V416: the squares replace the 問題一覧 tab
   assert.doesNotMatch(learningView, /data-menu-jump="archive"/);
   assert.doesNotMatch(learningView, /data-menu-jump="today"/);
   const contextTabs = html.match(/<nav class="learning-tabs menu-context-tabs"[\s\S]*?<\/nav>/)?.[0] || "";
@@ -118,9 +118,8 @@ test("V210 keeps the learning actions usable and stable on desktop and mobile", 
   assert.doesNotMatch(learningActionRenderer, /プレイ/);
   assert.doesNotMatch(learningActionRenderer, /aria-hidden="true">→/);
   assert.match(css, /\.learning-action-card \.learning-action-link \{\s*display: none;/);
-  assert.match(learningView, /data-menu-action="favorite"/);
+  // V416: the recent-history rows (with their favorite buttons) became the squares.
   assert.doesNotMatch(learningView, /data-menu-action="archive"/);
-  assert.match(learningView, /aria-label="問題\$\{escapeHtml\(String\(question\.number\)\)\}の整理"/);
   assert.match(html, /publishedAt: "2026-08-30T12:00:00\+09:00"/);
   assert.match(html, /function formatAnnouncementDateV111\(/);
   assert.ok(css.indexOf("/* V189: checkbox-based custom filters") > css.indexOf(".learning-custom-settings-body select"), "V189 checkbox styles should come after legacy select styles");

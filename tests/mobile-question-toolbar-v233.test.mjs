@@ -20,8 +20,8 @@ function functionBlock(source, name, nextName) {
 
 test("V233 aligns the mobile toolbar version, labels, and accessible names", async () => {
   const html = await readFile(indexPath, "utf8");
-  assert.match(html, /const APP_VERSION = 415;/);
-  assert.match(html, /<link rel="stylesheet" href="app\.css\?v=415">/);
+  assert.match(html, /const APP_VERSION = 416;/);
+  assert.match(html, /<link rel="stylesheet" href="app\.css\?v=416">/);
   assert.doesNotMatch(html, /<script[^>]+legacy-transfer-v232\.js/);
 
   const sourceBar = html.match(/<div class="source-bar">[\s\S]*?<\/div>\s*\n\s*<section class="scene-card"/)?.[0] || "";
@@ -36,7 +36,7 @@ test("V233 aligns the mobile toolbar version, labels, and accessible names", asy
   const navigation = functionBlock(html, "renderBookNavigationV234", "isLegacyGeneratedQuestionCommentV220");
   assert.match(navigation, /back\.setAttribute\("aria-label", originLabel\)/);
   assert.match(navigation, /back\.querySelector\("\.question-toolbar-label-full"\)\.textContent = originLabel/);
-  for (const label of ["この本の学習へ", "この本の成績へ", "問題一覧へ戻る"]) assert.ok(navigation.includes(`"${label}"`), label);
+  for (const label of ["この本の学習へ", "問題一覧へ戻る"]) assert.ok(navigation.includes(`"${label}"`), label);
   assert.ok(!navigation.includes('"アーカイブへ"'));
   assert.match(html, /getElementById\("menuButton"\)\.addEventListener\("click", returnFromQuestionV256\)/);
   assert.match(sourceBar, /id="questionSelect"/);
